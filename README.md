@@ -8,7 +8,7 @@
 
 [![Native checks](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml)
 
-[Install](#installation) · [First program](#your-first-program) · [Syntax guide](#syntax-guide) · [Playground](#browser-playground) · [Troubleshooting](#troubleshooting)
+[**Download Chinar**](https://github.com/AdityaDabgotra/Chinar/releases/latest) · [Install](#installation) · [First program](#your-first-program) · [Syntax guide](#syntax-guide) · [Playground](#browser-playground) · [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -22,86 +22,94 @@ bol("Chai tayyar!", cups, "cups")
 
 | I want to… | Start here | What I need |
 | --- | --- | --- |
-| Run `.chn` files in a terminal | [Windows](#windows) · [macOS](#macos) · [Linux](#linux) | GCC or Clang |
+| Run `.chn` files in a terminal | [Windows](#windows) · [macOS](#macos) · [Linux](#linux) | A [prebuilt package](#installation) |
 | Edit and run code in my browser | [Local playground](#browser-playground) | Node.js and WASI SDK 35 |
 | Learn the language | [Syntax guide](#syntax-guide) · [Example programs](#example-programs) | A text editor or the playground |
 | Work on the compiler | [Build and test](#build-and-test) | Node.js and GCC or Clang |
 
 ## Installation
 
-Chinar builds from source. Pick your operating system below. The terminal version needs a C11 compiler only during the build. You can run the resulting executable without Node.js, npm or a running server.
+[**Download Chinar v0.1.0 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.0)
+
+The downloads below contain the ready-to-run Chinar command and four example programs. You don't need GCC, Git, Node.js or a source checkout to run `.chn` files. If you're browsing the release page, choose a package under **Assets**. The two **Source code** archives are for developers.
+
+| Platform | Installer | Portable download |
+| --- | --- | --- |
+| Windows x64 | [Windows Installer · MSI](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-windows-x64.msi) | [ZIP](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-windows-x64.zip) |
+| macOS 12+ · Apple silicon and Intel | [Universal · PKG](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-macos-universal.pkg) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-macos-universal.tar.gz) |
+| Linux x64 · `x86_64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-x64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-x64.tar.gz) |
+| Linux ARM64 · `aarch64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-arm64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-arm64.tar.gz) |
+
+> [!NOTE]
+> The Windows and macOS installers have no publisher signature. The macOS package is also unnotarized. Your operating system may warn or block installation. Check the download against [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/SHA256SUMS) and follow your device's software policies.
 
 ### Windows
 
-These instructions use **64-bit Windows**, **MSYS2 UCRT64** for GCC and **PowerShell** for the rest.
-
-1. Install [Git for Windows](https://git-scm.com/install/windows) and [MSYS2](https://www.msys2.org/). The commands assume the default MSYS2 folder, `C:\msys64`.
-2. Open **MSYS2 UCRT64** from the Start menu. [Update MSYS2](https://www.msys2.org/docs/updating/) with `pacman -Suy`. If the terminal closes during the update, reopen **MSYS2 UCRT64** and repeat the update.
-3. In that same MSYS2 terminal, install the GCC package.
-
-```bash
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc
-```
-
-4. Open a **new PowerShell** window in the folder where you want to keep Chinar. Add GCC to this session and check both tools.
+1. Download the **MSI** and double-click it. Follow the wizard to install Chinar for your account.
+2. Open a **new PowerShell** window. The installer adds `%LOCALAPPDATA%\Chinar` to your user `PATH`.
+3. Check the version and run the included chai example.
 
 ```powershell
-$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
-git --version
-gcc --version
+chinar --version
+chinar "$env:LOCALAPPDATA\Chinar\examples\chai.chn"
 ```
 
-5. Download Chinar, build it and run the sample.
-
-```powershell
-git clone https://github.com/AdityaDabgotra/Chinar.git
-Set-Location Chinar
-New-Item -ItemType Directory -Force build | Out-Null
-gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar.exe -lm
-.\build\chinar.exe examples\chai.chn
-```
-
-Your executable is **`build\chinar.exe`**. [Check the output](#check-your-installation).
+**Portable option** — Extract the ZIP first. Open PowerShell in the extracted folder and run `.\chinar.exe examples\chai.chn`. The ZIP leaves your `PATH` unchanged.
 
 ### macOS
 
-Open **Terminal**. Install [Apple's Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` and finish the installer. If the tools are already installed, continue below.
+Download the **universal PKG**. Open it and follow Installer's prompts. The package places the command in `/usr/local/bin`. Open a new Terminal window and run the following.
 
-```bash
-git --version
-clang --version
-git clone https://github.com/AdityaDabgotra/Chinar.git
-cd Chinar
-mkdir -p build
-clang -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar -lm
-./build/chinar examples/chai.chn
+```sh
+chinar --version
+chinar /usr/local/share/chinar/examples/chai.chn
 ```
 
-Your executable is **`build/chinar`**. [Check the output](#check-your-installation).
+If your shell cannot find Chinar, try `/usr/local/bin/chinar --version`. For a copy in your own directory, choose the universal TAR.GZ and follow the [portable instructions](#portable-archives).
 
 ### Linux
 
-Install Git, GCC and the C development headers with your distribution's package manager. Choose **one** of the following.
+Run `uname -m` to identify your CPU. Choose **x64** for `x86_64` or **ARM64** for `aarch64`. On Debian or Ubuntu, download the matching **DEB** and open a terminal in the download folder.
 
-| Distribution | Install command |
+| Your system | Command |
 | --- | --- |
-| Ubuntu or Debian | `sudo apt update && sudo apt install git build-essential` |
-| Fedora | `sudo dnf install git gcc glibc-devel` |
-| Arch Linux | `sudo pacman -Syu --needed git base-devel` |
+| x64 | `sudo apt install ./chinar-0.1.0-linux-x64.deb` |
+| ARM64 | `sudo apt install ./chinar-0.1.0-linux-arm64.deb` |
 
-Then build and run Chinar as your regular user.
+Then try the installed command.
 
 ```bash
-git clone https://github.com/AdityaDabgotra/Chinar.git
-cd Chinar
-mkdir -p build
-gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar -lm
-./build/chinar examples/chai.chn
+chinar --version
+chinar /usr/share/chinar/examples/chai.chn
 ```
+
+For other Linux distributions, use the matching portable TAR.GZ. The Linux executable is statically linked.
+
+### Portable archives
+
+On Linux or macOS, download the matching **TAR.GZ**. Open a terminal in the download folder. Replace the example filename with the file you downloaded.
+
+```sh
+mkdir -p chinar-portable
+tar -xzf chinar-0.1.0-linux-x64.tar.gz -C chinar-portable
+cd chinar-portable
+./chinar --version
+./chinar examples/chai.chn
+```
+
+To make the command available outside this directory, copy it to your personal binary folder.
+
+```sh
+mkdir -p "$HOME/.local/bin"
+install -m 755 chinar "$HOME/.local/bin/chinar"
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Add the `export PATH` line to `~/.zshrc` for Zsh or `~/.bashrc` for Bash to keep it in future terminals.
 
 ### Check your installation
 
-All three routes should print the same bill from [`examples/chai.chn`](examples/chai.chn).
+`chinar --version` should print **`Chinar 0.1.0`**. The included [chai example](examples/chai.chn) should print the following bill.
 
 ```text
 Chai tayyar!
@@ -109,45 +117,38 @@ Cups: 3
 Total: 45 rupees
 ```
 
-> [!TIP]
-> Already have the source? Skip `git clone` and open a terminal in the folder containing `build.mjs`. You can also [download the ZIP](https://github.com/AdityaDabgotra/Chinar/archive/refs/heads/main.zip) and extract it. The ZIP folder is usually named `Chinar-main`.
+Try `chinar --help` for command options. Use `chinar --stats hello.chn` to see bytecode size, steps and peak stack usage after a successful run.
 
-### Run Chinar from anywhere
+<details>
+<summary><strong>Check the SHA-256 of a download</strong></summary>
 
-This step is optional. Adding the executable's folder to your `PATH` lets you type `chinar` from any project. Start in the Chinar repository.
+Open [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/SHA256SUMS). Run the command for your system in the download folder, substituting the exact filename. Compare the full hash with the entry for that file. If it differs, discard the download.
 
-**Windows** — Run this in PowerShell to try it in the current window.
+| System | Command |
+| --- | --- |
+| Windows PowerShell | `Get-FileHash .\chinar-0.1.0-windows-x64.msi -Algorithm SHA256` |
+| macOS | `shasum -a 256 chinar-0.1.0-macos-universal.pkg` |
+| Linux | `sha256sum chinar-0.1.0-linux-x64.deb` |
 
-```powershell
-$env:Path = "$(Resolve-Path .\build);$env:Path"
-chinar examples\chai.chn
-```
-
-To keep it, run `Resolve-Path .\build`, copy the full path, then open **Edit environment variables for your account → Path → Edit → New**. Paste the folder path, save and open a new PowerShell window. Keep the repository in that location.
-
-**macOS and Linux** — Copy the program to your own binary directory.
-
-```bash
-mkdir -p "$HOME/.local/bin"
-install -m 755 build/chinar "$HOME/.local/bin/chinar"
-export PATH="$HOME/.local/bin:$PATH"
-chinar examples/chai.chn
-```
-
-For future terminals, put the `export PATH` line in `~/.zshrc` for Zsh or `~/.bashrc` for Bash if that directory is missing from `PATH`.
+</details>
 
 <details>
 <summary><strong>Update or uninstall Chinar</strong></summary>
 
-For a Git checkout, run `git pull --ff-only` in the repository and repeat the build command for your platform. For a ZIP installation, extract the new version and rebuild. If you copied `chinar` to `~/.local/bin`, repeat the `install` command. Rebuild the WebAssembly module separately if you use the playground.
+Keep your own `.chn` files outside the installation folder. To update, install the matching package from the [latest release](https://github.com/AdityaDabgotra/Chinar/releases/latest) or replace your portable copy. Reopen your terminal and check `chinar --version`.
 
-To uninstall, remove the Chinar executable you built or copied and any Chinar-specific `PATH` entry you added. Keep your own `.chn` files. Other projects may still need Git, GCC, Node.js or the SDK.
+| Installation | Removal |
+| --- | --- |
+| Windows MSI | Open **Settings → Apps → Installed apps → Chinar → Uninstall**. |
+| Debian / Ubuntu | Run `sudo apt remove chinar`. |
+| macOS PKG | Review `pkgutil --files io.github.adityadabgotra.chinar`. Remove the installed `/usr/local/bin/chinar` and the bundled examples in `/usr/local/share/chinar/examples`. Run `sudo pkgutil --forget io.github.adityadabgotra.chinar` to remove the receipt. |
+| Portable | Remove the extracted copy and any `~/.local/bin/chinar` copy you installed. |
 
 </details>
 
 ## Your first program
 
-Create a plain text file named **`hello.chn`** in the repository root. Save it as UTF-8 without a byte order mark. On Windows, check that the filename does not end in `.chn.txt`.
+Create a plain text file named **`hello.chn`** in any folder where you keep your programs. Save it as UTF-8 without a byte order mark. On Windows, check that the filename does not end in `.chn.txt`.
 
 ```text
 jugaad ginti bill(ginti cups, ginti price) {
@@ -161,18 +162,20 @@ bol("Namaste,", naam)
 bol("Chai ka bill:", total, "rupees")
 ```
 
-| Where you are | Run the file |
-| --- | --- |
-| PowerShell in the repo | `.\build\chinar.exe hello.chn` |
-| macOS or Linux in the repo | `./build/chinar hello.chn` |
-| Any folder with Chinar on `PATH` | `chinar hello.chn` |
+Open a terminal in the folder containing your file and run the installed command.
+
+```sh
+chinar hello.chn
+```
+
+If you chose a portable archive, use the path to the executable instead of the bare command. For example, run `.\chinar.exe hello.chn` in the extracted Windows folder.
 
 ```text
 Namaste, Aditya
 Chai ka bill: 45 rupees
 ```
 
-Change `bill(3, 15)` to `bill(4, 15)`, save and run again. The bill should be **60 rupees**. You only need to rebuild the compiler when its source changes.
+Change `bill(3, 15)` to `bill(4, 15)`, save and run again. The bill should be **60 rupees**.
 
 ## Syntax guide
 
@@ -355,7 +358,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 
 ## Browser playground
 
-You can build the playground independently of the native CLI. Its editor, example files and WebAssembly engine run locally. The repository contains the source for `web/chinar.wasm`. The steps below generate that file.
+You can build the playground independently of the native CLI. Its editor, example files and WebAssembly engine run locally. The CLI installers above are separate from this playground. The repository contains the source for `web/chinar.wasm`. The steps below generate that file.
 
 1. Install a current [Node.js LTS](https://nodejs.org/en/download) release, version 20 or newer. Check it with `node --version`. No `npm install` is required.
 2. [Clone Chinar](https://github.com/AdityaDabgotra/Chinar) with `git clone https://github.com/AdityaDabgotra/Chinar.git` or [extract the ZIP](https://github.com/AdityaDabgotra/Chinar/archive/refs/heads/main.zip). Open a terminal in the folder containing `serve.mjs`.
@@ -402,8 +405,8 @@ The `/` is at column 7. Replace the zero with `2` for integer division, or use `
 
 | Symptom | Fix |
 | --- | --- |
-| `gcc`, `clang` or `git` is missing | Check the tool's `--version`. On Windows, repeat the PowerShell line that adds `ucrt64\bin` to the current session. |
-| `chinar` is not recognized | Run the executable by its path from the repository root or [add it to PATH](#run-chinar-from-anywhere). |
+| `gcc`, `clang` or `git` is missing | Use a [prebuilt package](#installation) or follow the [source build guide](#build-from-source). |
+| `chinar` is not recognized | Close and reopen your terminal after installation. Check `Get-Command chinar` in PowerShell or `command -v chinar` in Bash. For portable builds, run the executable by its path. |
 | `File ka extension .chn rakho.` | Check the lowercase extension and look for a hidden `.txt` suffix. Quote paths that contain spaces. |
 | `Type bhool gaye?` | Add a type after `maan`. Write `maan ginti cups = 2`. |
 | `Types ki ladai!` | Match operand types. Change `1 + 2.5` to `1.0 + 2.5`. |
@@ -415,6 +418,126 @@ The `/` is at column 7. Replace the zero with `2` for integer division, or use `
 | `EADDRINUSE` | Port 8787 is busy. Reuse your running Chinar server or stop the other process you started before retrying. |
 
 For scripts, the CLI returns **0** for success, **1** for a language or runtime error and **2** for usage or file errors. Normal output goes to stdout. Errors and `--stats` go to stderr.
+
+## Build from source
+
+For contributors and anyone who wants to change the compiler. For everyday use, choose a [prebuilt download](#installation).
+
+<details>
+<summary><strong>Compiler setup and source builds for Windows, macOS and Linux</strong></summary>
+
+### Windows source build
+
+These instructions use **64-bit Windows**, **MSYS2 UCRT64** for GCC and **PowerShell** for the rest.
+
+1. Install [Git for Windows](https://git-scm.com/install/windows) and [MSYS2](https://www.msys2.org/). The commands assume the default MSYS2 folder, `C:\msys64`.
+2. Open **MSYS2 UCRT64** from the Start menu. [Update MSYS2](https://www.msys2.org/docs/updating/) with `pacman -Suy`. If the terminal closes during the update, reopen **MSYS2 UCRT64** and repeat the update.
+3. In that same MSYS2 terminal, install the GCC package.
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc
+```
+
+4. Open a **new PowerShell** window in the folder where you want to keep Chinar. Add GCC to this session and check both tools.
+
+```powershell
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+git --version
+gcc --version
+```
+
+5. Download Chinar, build it and run the sample.
+
+```powershell
+git clone https://github.com/AdityaDabgotra/Chinar.git
+Set-Location Chinar
+New-Item -ItemType Directory -Force build | Out-Null
+gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar.exe -lm
+.\build\chinar.exe examples\chai.chn
+```
+
+Your executable is **`build\chinar.exe`**. [Check the output](#check-the-source-build).
+
+### macOS source build
+
+Open **Terminal**. Install [Apple's Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) with `xcode-select --install` and finish the installer. If the tools are already installed, continue below.
+
+```bash
+git --version
+clang --version
+git clone https://github.com/AdityaDabgotra/Chinar.git
+cd Chinar
+mkdir -p build
+clang -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar -lm
+./build/chinar examples/chai.chn
+```
+
+Your executable is **`build/chinar`**. [Check the output](#check-the-source-build).
+
+### Linux source build
+
+Install Git, GCC and the C development headers with your distribution's package manager. Choose **one** of the following.
+
+| Distribution | Install command |
+| --- | --- |
+| Ubuntu or Debian | `sudo apt update && sudo apt install git build-essential` |
+| Fedora | `sudo dnf install git gcc glibc-devel` |
+| Arch Linux | `sudo pacman -Syu --needed git base-devel` |
+
+Then build and run Chinar as your regular user.
+
+```bash
+git clone https://github.com/AdityaDabgotra/Chinar.git
+cd Chinar
+mkdir -p build
+gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar -lm
+./build/chinar examples/chai.chn
+```
+
+### Check the source build
+
+All three routes should print the same bill from [`examples/chai.chn`](examples/chai.chn).
+
+```text
+Chai tayyar!
+Cups: 3
+Total: 45 rupees
+```
+
+> [!TIP]
+> Already have the source? Skip `git clone` and open a terminal in the folder containing `build.mjs`. You can also [download the ZIP](https://github.com/AdityaDabgotra/Chinar/archive/refs/heads/main.zip) and extract it. The ZIP folder is usually named `Chinar-main`.
+
+### Run Chinar from anywhere
+
+This step is optional. Adding the executable's folder to your `PATH` lets you type `chinar` from any project. Start in the Chinar repository.
+
+**Windows** — Run this in PowerShell to try it in the current window.
+
+```powershell
+$env:Path = "$(Resolve-Path .\build);$env:Path"
+chinar examples\chai.chn
+```
+
+To keep it, run `Resolve-Path .\build`, copy the full path, then open **Edit environment variables for your account → Path → Edit → New**. Paste the folder path, save and open a new PowerShell window. Keep the repository in that location.
+
+**macOS and Linux** — Copy the program to your own binary directory.
+
+```bash
+mkdir -p "$HOME/.local/bin"
+install -m 755 build/chinar "$HOME/.local/bin/chinar"
+export PATH="$HOME/.local/bin:$PATH"
+chinar examples/chai.chn
+```
+
+For future terminals, put the `export PATH` line in `~/.zshrc` for Zsh or `~/.bashrc` for Bash if that directory is missing from `PATH`.
+
+### Update or remove a source build
+
+For a Git checkout, run `git pull --ff-only` in the repository and repeat the build command for your platform. For a ZIP installation, extract the new version and rebuild. If you copied `chinar` to `~/.local/bin`, repeat the `install` command. Rebuild the WebAssembly module separately if you use the playground.
+
+To uninstall, remove the Chinar executable you built or copied and any Chinar-specific `PATH` entry you added. Keep your own `.chn` files. Other projects may still need Git, GCC, Node.js or the SDK.
+
+</details>
 
 ## Under the hood
 
