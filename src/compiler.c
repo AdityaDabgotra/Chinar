@@ -44,7 +44,7 @@ static unsigned emit(Compiler *c, Node *n, Op op, Kind type, unsigned arg) {
     Ins *code=grow(p->code,p->count,sizeof *code);
     if (!code) { error(c,n,"Memory kam hai! Code chhota karo."); return 0; }
     p->code=code;
-    code[p->count]=(Ins){(uint16_t)arg,(uint16_t)n->token.start,(uint8_t)op,(uint8_t)type};
+    code[p->count]=(Ins){(uint16_t)arg,(uint16_t)n->token.start,(uint8_t)op,.type=(uint8_t)type};
     return p->count++;
 }
 static void patch(Compiler *c, unsigned at) {
@@ -125,8 +125,23 @@ static Kind call(Compiler *c, Node *n) {
     emit(c,n,INVOKE,fn->type,id);
     return fn->type;
 }
+// Replace a whole straight-line operand pair. Never fuse across a jump target
+// or a call. A fixed integer type frees one byte for the local slot index.
+static int local_constant(Program *p, unsigned start, unsigned length) {
+    return !p->error.message && p->count==start+length &&
+           p->code[start].op==GET && p->code[start].type==GINTI &&
+           p->code[start+1].op==CONST_VAL && p->code[start+1].type==GINTI;
+}
+static void fuse(Program *p, unsigned start, Op op, unsigned offset) {
+    Ins *first=&p->code[start];
+    *first=(Ins){.slot=(uint8_t)first->arg, .op=op, .offset=(uint16_t)offset,
+                 .arg=p->code[start+1].arg};
+    p->count=start+1;
+}
+
 static Kind binary(Compiler *c, Node *n) {
     Kind op=n->token.kind;
+    unsigned start=c->out->count;
     Kind a=expression(c,n->a);
     if (op==AUR || op==YA) {
         unsigned skip=emit(c,n,op==AUR ? AND_THEN : OR_ELSE,PAKKA,0);
@@ -143,7 +158,10 @@ static Kind binary(Compiler *c, Node *n) {
         [PLUS]=ADD,[MINUS]=SUB,[STAR]=MUL,[SLASH]=DIVIDE,[MOD]=REM,
         [EQ]=EQUAL,[NE]=UNEQUAL,[LT]=LESS,[LE]=LESS_EQ,[GT]=GREATER,[GE]=GREATER_EQ
     };
-    emit(c,n,ops[op],a,0);
+    if (op>=LT && op<=GE && local_constant(c->out,start,2)) {
+        static const Op local_ops[]={[LT]=LOCAL_LT,[LE]=LOCAL_LE,[GT]=LOCAL_GT,[GE]=LOCAL_GE};
+        fuse(c->out,start,local_ops[op],n->token.start);
+    } else emit(c,n,ops[op],a,0);
     return op>=EQ ? PAKKA : a;
 }
 
@@ -219,8 +237,17 @@ static int sequence(Compiler *c, Node *first) {
                 break;
             case ASSIGN: {
                 int slot=find(c,n);
+                Program *p=c->out;
+                unsigned start=p->count;
                 if (slot>=0 && expression(c,n->a)!=c->locals[slot]->type)
                     error(c,n,"Type badal gaya! Purane type ki value do.");
+                if (local_constant(p,start,3) && p->code[start].arg==slot) {
+                    Ins op=p->code[start+2];
+                    if (op.op==ADD || op.op==SUB) {
+                        fuse(p,start,op.op==ADD ? INCREMENT : DECREMENT,op.offset);
+                        break;
+                    }
+                }
                 emit(c,n,PUT,END,(unsigned)slot);
                 break;
             }
