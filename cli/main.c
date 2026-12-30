@@ -1,4 +1,5 @@
 #include "vm.h"
+#include "version.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -6,6 +7,19 @@ static char source[SOURCE_LIMIT+1];
 static Result result;
 
 int main(int argc, char **argv) {
+    if (argc==2 && !strcmp(argv[1],"--version")) {
+        puts("Chinar " CHINAR_VERSION);
+        return 0;
+    }
+    if (argc==2 && !strcmp(argv[1],"--help")) {
+        puts("Chinar " CHINAR_VERSION "\n"
+             "Usage: chinar [--stats] program.chn\n"
+             "  --stats    Print bytecode and VM statistics\n"
+             "  --version  Show the installed version\n"
+             "  --help     Show this help\n"
+             "Guide: https://github.com/AdityaDabgotra/Chinar#syntax-guide");
+        return 0;
+    }
     int stats=argc==3 && !strcmp(argv[1],"--stats");
     if (argc!=2 && !stats) {
         fputs("Usage: chinar [--stats] program.chn\n",stderr);

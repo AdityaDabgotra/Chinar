@@ -1,9 +1,16 @@
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { examples } from './examples.mjs';
 
 const run = (...args) => spawnSync(process.argv[2], args, { encoding:'utf8', timeout:5000 });
+const [,version] = readFileSync('cli/version.h','utf8').match(/^#define CHINAR_VERSION "(\d+\.\d+\.\d+)"$/m);
+const info = run('--version');
+assert.equal(info.status, 0);
+assert.equal(info.stdout.trim(), 'Chinar ' + version);
+const help = run('--help');
+assert.equal(help.status, 0);
+assert.match(help.stdout, /Usage: chinar \[--stats\] program\.chn/);
 for (const [name, expected] of Object.entries(examples)) {
   const r = run('--stats', 'examples/' + name + '.chn');
   assert.equal(r.status, 0, r.stderr);
