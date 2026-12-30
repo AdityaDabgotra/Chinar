@@ -1,0 +1,6 @@
+/.tools/
+/build/
+/web/chinar.wasm
+*.o
+*.exe
+.DS_Store
