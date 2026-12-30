@@ -5,7 +5,7 @@ const port = 8787;
 const host = '127.0.0.1';
 const files = new Map([
   ['/', 'web/index.html'],
-  ...['style.css','app.mjs','worker.mjs','engine.mjs','chinar.wasm','leaf.svg','chai.svg']
+  ...['style.css','app.mjs','worker.mjs','engine.mjs','chinar.wasm','leaf.svg']
     .map(name => ['/' + name, 'web/' + name]),
   ...['chai','fibonacci','biscuit','types'].map(name => ['/examples/' + name + '.chn', 'examples/' + name + '.chn'])
 ]);

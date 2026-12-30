@@ -5,6 +5,10 @@
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of Chinar is installed." />
     <MediaTemplate EmbedCab="yes" />
+    <Icon Id="ChinarIcon" SourceFile="packaging\chinar.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ChinarIcon" />
+    <WixVariable Id="WixUIBannerBmp" Value="packaging\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="packaging\dialog.bmp" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/AdityaDabgotra/Chinar" />
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">

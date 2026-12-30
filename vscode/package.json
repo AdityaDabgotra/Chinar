@@ -3,7 +3,7 @@
   "displayName": "Chinar",
   "description": "Write and run .chn programs with a built-in Chinar compiler, live diagnostics, completions and snippets.",
   "publisher": "AdityaDabgotra",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "UNLICENSED",
   "icon": "icon.png",
   "repository": {

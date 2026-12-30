@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'wasm/**'
       - 'web/engine.mjs'
+      - 'web/leaf.svg'
       - 'test/wasm.mjs'
       - '.github/workflows/vscode.yml'
   push:

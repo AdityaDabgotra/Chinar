@@ -4,7 +4,7 @@ body{margin:auto;width:min(93%,1460px)}
 .symbols{position:absolute;width:0;height:0}
 header,nav,.brand,.bar,.actions,h1,button,label,footer,.bottom,.bottom span{display:flex;align-items:center}
 header{height:100px;gap:22px}
-.brand{font:bold 37px Georgia,serif;letter-spacing:-1.7px;gap:8px}
+.brand{font-size:34px;font-weight:750;letter-spacing:-1.5px;gap:10px;color:var(--ink)}
 .page{border-left:1px solid #cfc8bc;padding-left:22px;font-size:17px;color:#736d62}
 nav{margin-left:auto;gap:24px}
 button,a,select{color:inherit;cursor:pointer;font:inherit;font-weight:550;text-decoration:none}
@@ -37,9 +37,8 @@ select{font-weight:500;padding:6px 23px 6px 0;border:none;appearance:none;backgr
 .kw{color:#ffa477}.type{color:#82d7cc}.str{color:#bfdb90}.num{color:#f3bf79}.fn{color:#abd2ff}.comment{color:#969e9f;font-style:italic}
 h1{font-size:17px;gap:9px;font-weight:650;margin-right:auto}
 .output button{color:#736d63}
-.paper{overflow:auto;display:flex;flex-direction:column;background:radial-gradient(#b7a07824 .9px,transparent 1px) 0 0 / 17px 17px}
+.paper{overflow:auto;background:radial-gradient(#b7a07824 .9px,transparent 1px) 0 0 / 17px 17px}
 .paper pre{margin:24px 28px;white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(16px,1.26vw,20px)/1.7 var(--mono);color:#332c25}
-.paper img{max-width:72%;margin:auto auto 6%;width:min(63%,325px);flex-shrink:0}
 .paper pre.bad{color:#af3c1b}
 footer,.bottom{justify-content:space-between;font-size:13px}
 footer{padding:0 22px;height:49px;border-top:1px solid var(--line);gap:8px;color:#756d60;flex-shrink:0}
@@ -60,13 +59,12 @@ code{color:#a44624}
  .bar{padding:0 12px}#run{padding:10px 14px;margin-left:6px}footer{padding:0 12px}
 }
 @media(max-width:820px){
- header{height:76px}.page{display:none}.brand{font-size:29px;gap:4px}.brand img{width:32px}
+ header{height:76px}.page{display:none}.brand{font-size:27px;gap:6px}.brand img{width:36px;height:36px}
  nav{gap:8px;font-size:13px}
  main{height:auto;grid-template-columns:1fr}
  .editor{height:max(480px,65dvh)}.output{height:420px}
  .bar{height:58px}.actions button{padding:6px}.examples{font-size:14px}
  #source,#highlight{left:40px}#lines{width:40px;padding-right:5px}
- .paper img{max-height:170px;width:230px}
  .bottom span:last-child{display:none}
 }
 @media(max-width:480px){

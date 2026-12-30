@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="web/chai.svg" width="210" alt="A smiling cup of chai with a biscuit">
+<img src="web/leaf.svg" width="140" height="140" alt="Chinar leaf with code brackets">
 
 # Chinar
 
-**Write your first program in Hinglish. Bring your own chai.**
+**A statically typed programming language with Hinglish keywords.**
 
 [![Native checks](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml)
 
@@ -12,12 +12,12 @@
 
 </div>
 
-Chinar is a small, statically typed language with a soft spot for tea. Save your code in a **`.chn`** file. Chinar checks the types, compiles it to bytecode and runs it on a virtual machine written in C. The browser playground runs the same engine through WebAssembly.
+Save your code in a **`.chn`** file. Chinar checks the types, compiles the program to bytecode and runs it on a virtual machine written in C. The browser playground and VS Code extension run the same engine through WebAssembly.
 
 ```text
-maan ginti cups = 3
-bol("Chai tayyar!", cups, "cups")
-// Chai tayyar! 3 cups
+maan lafz naam = "Chinar"
+bol("Namaste,", naam)
+// Namaste, Chinar
 ```
 
 | I want to… | Start here | What I need |
@@ -30,12 +30,12 @@ bol("Chai tayyar!", cups, "cups")
 
 ## VS Code
 
-[**Download Chinar for VS Code · 0.1.0 (.vsix)**](https://github.com/AdityaDabgotra/Chinar/releases/download/chinar-vscode-0.1.0/chinar-0.1.0.vsix) · [Release notes and checksum](https://github.com/AdityaDabgotra/Chinar/releases/tag/chinar-vscode-0.1.0)
+[**Download Chinar for VS Code · 0.1.1 (.vsix)**](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1.vsix) · [Release notes and checksum](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.1)
 
 The extension includes the Chinar compiler and bytecode VM. You can run programs offline inside desktop VS Code on Windows, macOS or Linux. The [CLI installer](#installation) is optional if you also want the `chinar` terminal command.
 
 1. Download the **VSIX** above. Open VS Code and select the **Extensions** view.
-2. Open the **…** menu, choose **Install from VSIX…**, and select `chinar-0.1.0.vsix`. Reload if prompted.
+2. Open the **…** menu, choose **Install from VSIX…**, and select `chinar-0.1.1.vsix`. Reload if prompted.
 3. Create `hello.chn`. Type `chai` and choose **First Chinar program** from suggestions. Use **Tab** to move between fields.
 4. Click **▶ Run Chinar File** in the editor title bar. Open **View → Output** and choose **Chinar** to see `Chai tayyar! 3 cups`.
 
@@ -54,7 +54,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 With the VS Code command on your PATH, run this from the download folder.
 
 ```sh
-code --install-extension ./chinar-0.1.0.vsix
+code --install-extension ./chinar-0.1.1.vsix
 ```
 
 For updates, install a newer VSIX from [GitHub Releases](https://github.com/AdityaDabgotra/Chinar/releases). To remove the extension, find **Chinar** in Extensions and select **Uninstall**. Your programs and native CLI installation stay in place.
@@ -63,19 +63,19 @@ For updates, install a newer VSIX from [GitHub Releases](https://github.com/Adit
 
 ## Installation
 
-[**Download Chinar v0.1.0 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.0)
+[**Download Chinar v0.1.1 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.1)
 
 The downloads below contain the ready-to-run Chinar command and four example programs. You don't need GCC, Git, Node.js or a source checkout to run `.chn` files. If you're browsing the release page, choose a package under **Assets**. The two **Source code** archives are for developers.
 
 | Platform | Installer | Portable download |
 | --- | --- | --- |
-| Windows x64 | [Windows Installer · MSI](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-windows-x64.msi) | [ZIP](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-windows-x64.zip) |
-| macOS 12+ · Apple silicon and Intel | [Universal · PKG](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-macos-universal.pkg) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-macos-universal.tar.gz) |
-| Linux x64 · `x86_64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-x64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-x64.tar.gz) |
-| Linux ARM64 · `aarch64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-arm64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/chinar-0.1.0-linux-arm64.tar.gz) |
+| Windows x64 | [Windows Installer · MSI](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-windows-x64.msi) | [ZIP](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-windows-x64.zip) |
+| macOS 12+ · Apple silicon and Intel | [Universal · PKG](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-macos-universal.pkg) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-macos-universal.tar.gz) |
+| Linux x64 · `x86_64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-x64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-x64.tar.gz) |
+| Linux ARM64 · `aarch64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-arm64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-arm64.tar.gz) |
 
 > [!NOTE]
-> The Windows and macOS installers have no publisher signature. The macOS package is also unnotarized. Your operating system may warn or block installation. Check the download against [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/SHA256SUMS) and follow your device's software policies.
+> The Windows and macOS installers have no publisher signature. The macOS package is also unnotarized. Your operating system may warn or block installation. Check the download against [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/SHA256SUMS) and follow your device's software policies.
 
 ### Windows
 
@@ -107,8 +107,8 @@ Run `uname -m` to identify your CPU. Choose **x64** for `x86_64` or **ARM64** fo
 
 | Your system | Command |
 | --- | --- |
-| x64 | `sudo apt install ./chinar-0.1.0-linux-x64.deb` |
-| ARM64 | `sudo apt install ./chinar-0.1.0-linux-arm64.deb` |
+| x64 | `sudo apt install ./chinar-0.1.1-linux-x64.deb` |
+| ARM64 | `sudo apt install ./chinar-0.1.1-linux-arm64.deb` |
 
 Then try the installed command.
 
@@ -125,7 +125,7 @@ On Linux or macOS, download the matching **TAR.GZ**. Open a terminal in the down
 
 ```sh
 mkdir -p chinar-portable
-tar -xzf chinar-0.1.0-linux-x64.tar.gz -C chinar-portable
+tar -xzf chinar-0.1.1-linux-x64.tar.gz -C chinar-portable
 cd chinar-portable
 ./chinar --version
 ./chinar examples/chai.chn
@@ -143,7 +143,7 @@ Add the `export PATH` line to `~/.zshrc` for Zsh or `~/.bashrc` for Bash to keep
 
 ### Check your installation
 
-`chinar --version` should print **`Chinar 0.1.0`**. The included [chai example](examples/chai.chn) should print the following bill.
+`chinar --version` should print **`Chinar 0.1.1`**. The included [chai example](examples/chai.chn) should print the following bill.
 
 ```text
 Chai tayyar!
@@ -156,13 +156,13 @@ Try `chinar --help` for command options. Use `chinar --stats hello.chn` to see b
 <details>
 <summary><strong>Check the SHA-256 of a download</strong></summary>
 
-Open [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.0/SHA256SUMS). Run the command for your system in the download folder, substituting the exact filename. Compare the full hash with the entry for that file. If it differs, discard the download.
+Open [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/SHA256SUMS). Run the command for your system in the download folder, substituting the exact filename. Compare the full hash with the entry for that file. If it differs, discard the download.
 
 | System | Command |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash .\chinar-0.1.0-windows-x64.msi -Algorithm SHA256` |
-| macOS | `shasum -a 256 chinar-0.1.0-macos-universal.pkg` |
-| Linux | `sha256sum chinar-0.1.0-linux-x64.deb` |
+| Windows PowerShell | `Get-FileHash .\chinar-0.1.1-windows-x64.msi -Algorithm SHA256` |
+| macOS | `shasum -a 256 chinar-0.1.1-macos-universal.pkg` |
+| Linux | `sha256sum chinar-0.1.1-linux-x64.deb` |
 
 </details>
 
@@ -385,10 +385,10 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 
 | Open the file | What to try |
 | --- | --- |
-| [☕ chai.chn](examples/chai.chn) | Change the cup count to zero to see the `warna` branch. |
-| [🍪 biscuit.chn](examples/biscuit.chn) | Follow the counter through `agla` and `bas`. |
-| [🔢 fibonacci.chn](examples/fibonacci.chn) | Trace how two recursive calls produce the next number. |
-| [🫖 types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
+| [chai.chn](examples/chai.chn) | Change the cup count to zero to see the `warna` branch. |
+| [biscuit.chn](examples/biscuit.chn) | Follow the counter through `agla` and `bas`. |
+| [fibonacci.chn](examples/fibonacci.chn) | Trace how two recursive calls produce the next number. |
+| [types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
 
 ## Browser playground
 
@@ -486,7 +486,8 @@ gcc --version
 git clone https://github.com/AdityaDabgotra/Chinar.git
 Set-Location Chinar
 New-Item -ItemType Directory -Force build | Out-Null
-gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar.exe -lm
+windres packaging/chinar.rc -O coff -o build/chinar-icon.o
+gcc -std=c11 -O2 -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c build/chinar-icon.o -o build/chinar.exe -lm
 .\build\chinar.exe examples\chai.chn
 ```
 

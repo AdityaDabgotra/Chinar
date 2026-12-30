@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AdityaDabgotra/Chinar/main/vscode/icon.png" width="112" height="112" alt="Chinar leaf with code brackets">
+</p>
+
 # Chinar for VS Code
 
 Write and run **.chn** programs in desktop Visual Studio Code. The Chinar compiler and bytecode VM ship with the extension. No separate CLI, Node.js installation, or network connection is needed to use it.
