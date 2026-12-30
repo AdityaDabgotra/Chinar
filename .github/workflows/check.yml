@@ -1,0 +1,20 @@
+name: Native checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sanitize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run native tests with AddressSanitizer and UndefinedBehaviorSanitizer
+        env:
+          SANITIZE: '1'
+          CC: clang
+        run: node build.mjs

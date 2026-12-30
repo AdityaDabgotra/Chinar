@@ -26,3 +26,8 @@ for (const file of readdirSync('test').filter(f => f.endsWith('.c'))) {
   run(exe, []);
 }
 run(process.execPath, ['test/cli.mjs', cli]);
+if (process.argv.includes('--bench')) {
+  const bench = 'build/bench' + suffix;
+  run(cc, [...flags, ...objects, 'bench/loop.c', '-o', bench, '-lm']);
+  run(bench, []);
+}
