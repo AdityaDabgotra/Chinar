@@ -2,7 +2,8 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 New-Item -ItemType Directory -Path build,build/dist,build/portable -Force | Out-Null
-gcc -std=c11 -O2 -Wall -Wextra -Werror -static -s -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c -o build/chinar.exe -lm
+windres packaging/chinar.rc -O coff -o build/chinar-icon.o
+gcc -std=c11 -O2 -Wall -Wextra -Werror -static -s -Isrc src/lexer.c src/parser.c src/compiler.c src/vm.c cli/main.c build/chinar-icon.o -o build/chinar.exe -lm
 $version = (.\build\chinar.exe --version).Split(' ')[1]
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid Chinar version' }
 $name = "chinar-$version-windows-x64"

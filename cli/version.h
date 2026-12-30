@@ -1,1 +1,1 @@
-#define CHINAR_VERSION "0.1.0"
+#define CHINAR_VERSION "0.1.1"

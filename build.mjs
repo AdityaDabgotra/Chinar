@@ -19,7 +19,12 @@ const objects = core.map(file => {
   return obj;
 });
 const cli = 'build/chinar' + suffix;
-run(cc, [...flags, ...objects, 'cli/main.c', '-o', cli, '-lm']);
+const resources = [];
+if (process.platform === 'win32' && cc === 'gcc') {
+  run('windres', ['packaging/chinar.rc', '-O', 'coff', '-o', 'build/chinar-icon.o']);
+  resources.push('build/chinar-icon.o');
+}
+run(cc, [...flags, ...objects, ...resources, 'cli/main.c', '-o', cli, '-lm']);
 for (const file of readdirSync('test').filter(f => f.endsWith('.c'))) {
   const exe = 'build/' + file.slice(0, -2) + suffix;
   run(cc, [...flags, ...objects, 'test/' + file, '-o', exe, '-lm']);
