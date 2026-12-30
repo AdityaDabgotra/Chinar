@@ -1,0 +1,11 @@
+// Chai mein biscuit gir gaya
+maan ginti count = 5
+jabtak (count > 0) {
+    count = count - 1
+    agar (count == 2) {
+        bol("Biscuit doob gaya!")
+        agla
+    }
+    agar (count == 0) { bas }
+    bol("Bache hue biscuit:", count)
+}

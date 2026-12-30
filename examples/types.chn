@@ -1,0 +1,13 @@
+maan lafz naam = "Aditya"
+maan dashamlav balance = 42.5
+maan pakka ready = haan
+maan ginti cups = 2
+
+jugaad khaali welcome(lafz guest) {
+    bol("Namaste,", guest)
+}
+
+agar (ready aur balance >= 30.0) {
+    welcome(naam)
+    bol(cups, "chai aur", balance - 30.0, "rupees bache.")
+}

@@ -1,0 +1,13 @@
+// Chai ka hisaab
+jugaad ginti bill(ginti cups) {
+    wapas cups * 15
+}
+
+maan ginti chai = 3
+agar (chai > 0) {
+    bol("Chai tayyar!")
+    bol("Cups:", chai)
+    bol("Total:", bill(chai), "rupees")
+} warna {
+    bol("Aaj sirf paani.")
+}
