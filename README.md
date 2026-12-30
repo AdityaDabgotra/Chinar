@@ -35,6 +35,13 @@ agar (chai > 0) {
 - Use `agar` and `warna` for decisions, `jabtak` for loops, `bas` to leave a loop and `agla` to skip to its next iteration. Combine conditions with `aur`, `ya` and `nahi`.
 - Braces enclose blocks. A newline, semicolon, closing brace or end of file can end a simple statement. Use `//` for comments.
 
-## Implementation plan
+## WebAssembly
+
+Install the [WASI SDK 35](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-35)
+for your platform. Set `WASI_SDK_PATH` to its extracted directory, then run
+`node wasm/build.mjs` to build and test `web/chinar.wasm`. The Windows default
+is `.tools/wasi-sdk-35.0-x86_64-windows`. The generated module stays local.
+
+## Implementation
 
 Each stage lands through a separate tested pull request. The scanner and parser feed a type-checking bytecode compiler, followed by a stack VM, a native command line and a WebAssembly playground. The design draws on [Crafting Interpreters](https://craftinginterpreters.com/).
