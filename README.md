@@ -3,6 +3,18 @@
 Chinar is a small, statically typed programming language with Hinglish keywords.
 Save programs with the `.chn` extension.
 
+Build and test from the repository root with Node.js 20+ and GCC or Clang on PATH.
+Set `CC=clang` to use Clang. The native executable has no Node.js dependency.
+
+```sh
+node build.mjs
+./build/chinar examples/chai.chn
+./build/chinar --stats examples/fibonacci.chn
+```
+
+On Windows use `.\build\chinar.exe examples\chai.chn`. See [examples](examples)
+for recursion, loops and all four value types. Errors use file, line and byte column.
+
 ```text
 jugaad ginti doubleChai(ginti n) {
     wapas n * 2

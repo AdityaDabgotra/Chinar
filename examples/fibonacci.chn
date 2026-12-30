@@ -1,0 +1,13 @@
+// Ek se bhale do
+jugaad ginti fib(ginti n) {
+    agar (n < 2) {
+        wapas n
+    }
+    wapas fib(n - 1) + fib(n - 2)
+}
+
+maan ginti i = 0
+jabtak (i < 10) {
+    bol(i, "->", fib(i))
+    i = i + 1
+}
