@@ -1,0 +1,38 @@
+#include "vm.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static Result r;
+
+static void check(const char *s, const char *expected) {
+    Program p=compile(s,strlen(s));
+    assert(!p.error.message);
+    execute(&p,s,100000,&r);
+    if (expected) assert(!r.error.message && !strcmp(r.text,expected));
+    else assert(r.error.message && r.error.at.line);
+    free_program(&p);
+}
+int main(void) {
+    check("bol(2+3*4, -7/2, -7%2, 1.25*2.0, haan, na, \"A\\tB\")","14 -3 -1 2.5 haan na A\tB\n");
+    check("bol(na aur 1/0==2, haan ya 1/0==2, nahi na, \"hi\"==\"hi\")","na haan haan haan\n");
+    check("jugaad ginti fib(ginti n){agar(n<2){wapas n} wapas fib(n-1)+fib(n-2)} bol(fib(12))","144\n");
+    check("maan ginti i=0\njabtak(i<1000){i=i+1; maan ginti t=i; agar(t%2==0){agla}"
+          "agar(t==7){bas} bol(t)} bol(i)","1\n3\n5\n7\n");
+    check("jugaad khaali hi(lafz msg){ bol(msg); wapas } hi(\"Chinar\")","Chinar\n");
+    check("maan ginti x=3; agar(haan){maan ginti x=5; bol(x)} bol(x)","5\n3\n");
+    check("maan ginti i=0; jabtak(i<2000){maan ginti n=i; i=n+1; agla} bol(i)","2000\n");
+    assert(r.peak<=4);
+    check("bol(2147483647+1)",NULL);
+    check("bol(-2147483648 / -1)",NULL);
+    check("bol(-(-2147483648))",NULL);
+    check("bol(1.0 / 0.0)",NULL);
+    check("bol(1)\r\nbol(5%0)",NULL);
+    assert(r.error.at.line==2 && r.error.at.col==6);
+    check("jabtak(haan){}",NULL);
+    assert(r.steps==100000);
+    check("jugaad ginti f(){wapas f()} bol(f())",NULL);
+    check("jabtak(haan){bol(\"12345678901234567890\")}",NULL);
+    assert(r.length<=OUTPUT_LIMIT && r.length>65000);
+    puts("vm passed");
+}
