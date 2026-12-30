@@ -70,11 +70,25 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
         unsigned arg=in.arg;
         Value a,b;
         switch ((Op)in.op) {
+            case INCREMENT: case DECREMENT: {
+                if (in.slot>=sp-base || arg>=p->values) goto invalid;
+                int64_t x=stack[base+in.slot].i, y=p->constants[arg].i;
+                int64_t v=in.op==INCREMENT ? x+y : x-y;
+                if (v<INT32_MIN || v>INT32_MAX) goto overflow;
+                stack[base+in.slot].i=(int32_t)v;
+                break;
+            }
+            case LOCAL_LT: case LOCAL_LE: case LOCAL_GT: case LOCAL_GE: {
+                if (in.slot>=sp-base || arg>=p->values) goto invalid;
+                if (sp==SLOTS) goto stack_full;
+                int32_t x=stack[base+in.slot].i, y=p->constants[arg].i;
+                stack[sp++].i=in.op==LOCAL_LT ? x<y : in.op==LOCAL_LE ? x<=y :
+                              in.op==LOCAL_GT ? x>y : x>=y;
+                if (sp>r->peak) r->peak=sp;
+                break;
+            }
             case CONST_VAL: case GET:
-                if (sp==SLOTS) {
-                    why="Stack bhar gaya! Variables ya calls kam karo.";
-                    goto fail;
-                }
+                if (sp==SLOTS) goto stack_full;
                 if (in.op==GET && arg>=sp-base) goto invalid;
                 stack[sp]=in.op==GET ? stack[base+arg] : p->constants[arg];
                 if (++sp>r->peak) r->peak=sp;
@@ -166,6 +180,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
         }
     }
 invalid: why="Bytecode gadbad hai! Compiler ko report karo."; goto fail;
+stack_full: why="Stack bhar gaya! Variables ya calls kam karo."; goto fail;
 zero: why="Zero se divide? Doosra divisor lagao."; goto fail;
 overflow: why="Number range se bahar! Chhoti value lagao."; goto fail;
 full: why="Bahut bol liya! Output 64 KiB tak rakho.";

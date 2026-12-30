@@ -7,11 +7,13 @@ typedef union { int32_t i; double f; const char *s; } Value;
 typedef enum {
     CONST_VAL, GET, PUT, DROP, NEG, NOT, ADD, SUB, MUL, DIVIDE, REM,
     EQUAL, UNEQUAL, LESS, LESS_EQ, GREATER, GREATER_EQ, JUMP, JUMP_FALSE,
-    AND_THEN, OR_ELSE, INVOKE, RET, SHOW, NEWLINE, HALT
+    AND_THEN, OR_ELSE, INVOKE, RET, SHOW, NEWLINE, HALT,
+    INCREMENT, DECREMENT, LOCAL_LT, LOCAL_LE, LOCAL_GT, LOCAL_GE
 } Op;
 typedef struct {
     uint16_t arg, offset;
-    uint8_t op, type;
+    uint8_t op;
+    union { uint8_t type, slot; };
 } Ins;
 typedef struct { uint16_t entry, arity; } Function;
 typedef struct {

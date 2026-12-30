@@ -24,6 +24,13 @@ int main(void) {
     check("maan ginti i=0; jabtak(i<2000){maan ginti n=i; i=n+1; agla} bol(i)","2000\n");
     assert(r.peak<=4);
     check("bol(2147483647+1)",NULL);
+    check("maan ginti x=7; x=x+3; x=x-2; bol(x,x<8,x<=8,x>8,x>=8)","8 na haan na haan\n");
+    check("maan ginti x=0; maan ginti y=1; y=x+4; bol(x,y)","0 4\n");
+    check("maan ginti x=2147483647\nx=x+1",NULL);
+    assert(r.error.at.line==2 && r.error.at.col==4);
+    check("maan ginti x=-2147483648; x=x-1",NULL);
+    check("maan ginti x=0; x=x-(-2147483648)",NULL);
+    check("maan dashamlav x=1.0; x=x+1.0; bol(x<3.0,x)","haan 2\n");
     check("bol(-2147483648 / -1)",NULL);
     check("bol(-(-2147483648))",NULL);
     check("bol(1.0 / 0.0)",NULL);

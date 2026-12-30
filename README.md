@@ -59,7 +59,9 @@ builds a syntax tree in pages of 128 nodes. The [compiler](src/compiler.c)
 checks types and emits stack bytecode, then frees the tree. The [VM](src/vm.c)
 uses a fixed operand stack and a separate call stack. Immutable strings live
 until the program is released. There is no per-iteration heap allocation for
-numeric loops. The design draws on [Crafting Interpreters](https://craftinginterpreters.com/).
+numeric loops. Comparisons and counter updates between a local integer and
+a literal can execute in one instruction each. The design draws on
+[Crafting Interpreters](https://craftinginterpreters.com/).
 
 ### Semantics and limits
 

@@ -37,5 +37,10 @@ int main(void) {
     Program p=compile(chain,sizeof chain);
     assert(p.error.message);
     free_program(&p);
+    const char loop[]="maan ginti i=0; jabtak(i<5){i=i+1}";
+    p=compile(loop,sizeof loop-1);
+    assert(!p.error.message && p.count==6);
+    assert(p.code[1].op==LOCAL_LT && p.code[3].op==INCREMENT);
+    free_program(&p);
     puts("compiler passed");
 }
