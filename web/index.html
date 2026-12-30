@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chinar · Playground</title>
+<link rel="icon" href="leaf.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 5v6m4-6v6"/></symbol>
+<symbol id="term" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13l2 2-2 2m5 0h2"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></symbol>
+</svg>
+<header><div class="brand"><img src="leaf.svg" width="44" height="44" alt="">Chinar</div><span class="page">Playground</span>
+<nav><button id="help"><svg><use href="#book"/></svg>Language guide</button>
+<a href="https://github.com/AdityaDabgotra/Chinar" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></header>
+<main>
+<section class="editor">
+<div class="bar">
+<label class="examples" title="Choose an example"><svg><use href="#file"/></svg><select aria-label="Choose an example" id="examples">
+<option>chai.chn</option><option>fibonacci.chn</option><option>biscuit.chn</option><option>types.chn</option>
+</select><svg><use href="#down"/></svg></label>
+<div class="actions">
+<button id="open" title="Open .chn file" aria-label="Open file"><svg><use href="#upload"/></svg></button>
+<input id="import" type="file" accept=".chn" hidden>
+<button id="save" title="Download .chn file" aria-label="Download file"><svg><use href="#download"/></svg></button>
+<button id="resetBtn" title="Restore original" aria-label="Restore original"><svg><use href="#reset"/></svg></button>
+</div>
+<button id="run" disabled title="Run (Ctrl + Enter)"><span>▶</span>Run</button>
+</div>
+<div id="code"><pre id="lines" aria-hidden="true"></pre><pre id="highlight" aria-hidden="true"></pre>
+<textarea id="source" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Chinar source code"></textarea></div>
+<footer><span id="cursor">Ln 1, Col 1</span><span>Ctrl + Enter to run</span></footer>
+</section>
+<section class="output">
+<div class="bar"><h1><svg><use href="#term"/></svg>Output</h1>
+<button id="copyBtn" title="Copy output" aria-label="Copy output"><svg><use href="#copy"/></svg></button>
+<button id="clear" title="Clear output" aria-label="Clear output"><svg><use href="#trash"/></svg></button>
+</div>
+<div class="paper"><pre id="out" aria-live="polite"></pre><img src="chai.svg" alt="" width="300"></div>
+<footer><span id="state" role="status">Loading</span><span id="metrics"></span></footer>
+</section>
+</main>
+<div class="bottom"><span><i></i>Runs locally in your browser</span><span>Chinar VM &nbsp; / &nbsp; WebAssembly</span></div>
+<dialog id="guide"><form method="dialog"><button aria-label="Close guide">×</button></form>
+<h2>Chinar language guide</h2>
+<p>Write one statement per line or separate statements with <code>;</code>. Use <code>//</code> for comments.</p>
+<h3>Values</h3>
+<pre>maan ginti cups = 3
+maan dashamlav price = 12.5
+maan lafz drink = "chai"
+maan pakka ready = haan
+bol(cups, drink)</pre>
+<h3>Decisions and loops</h3>
+<pre>jabtak (cups > 0 aur ready) {
+    agar (cups == 1) { bol("Last cup!") }
+    warna { bol(cups) }
+    cups = cups - 1
+}</pre>
+<p>Use <code>bas</code> to exit, <code>agla</code> to continue, <code>ya</code> for OR, <code>nahi</code> for NOT and <code>na</code> for false.</p>
+<h3>Functions</h3>
+<pre>jugaad ginti square(ginti x) {
+    wapas x * x
+}
+bol(square(4))</pre>
+<p>Use <code>khaali</code> for no return value. Pass top-level values as arguments. Arithmetic requires matching numeric types.</p></dialog>
+</body>
+</html>

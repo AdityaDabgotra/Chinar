@@ -42,6 +42,16 @@ for your platform. Set `WASI_SDK_PATH` to its extracted directory, then run
 `node wasm/build.mjs` to build and test `web/chinar.wasm`. The Windows default
 is `.tools/wasi-sdk-35.0-x86_64-windows`. The generated module stays local.
 
+### Run the playground
+
+After the WebAssembly build, run `node serve.mjs` and open
+[the local playground](http://127.0.0.1:8787/). Choose a sample or open a
+`.chn` file, edit it and press **Ctrl+Enter**. Download your edits before you
+reload the page. Drafts live only in the tab. Stop the server with Ctrl+C.
+
+With the server running, `node test/playground.mjs` checks the served files,
+response headers and browser engine.
+
 ## Implementation
 
 Each stage lands through a separate tested pull request. The scanner and parser feed a type-checking bytecode compiler, followed by a stack VM, a native command line and a WebAssembly playground. The design draws on [Crafting Interpreters](https://craftinginterpreters.com/).
