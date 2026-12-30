@@ -36,5 +36,12 @@ try {
   Invoke-ChinarMsi '/x'
 }
 if (Test-Path -LiteralPath "$target\chinar.exe") { throw 'CLI left behind' }
-if ([Environment]::GetEnvironmentVariable('Path','User') -ne $before) { throw 'PATH not restored' }
+$after = [Environment]::GetEnvironmentVariable('Path','User')
+# Windows Installer can normalize the final list delimiter. Compare the
+# original ordered entries, including duplicate folders and interior gaps.
+if (([string]$after).TrimEnd(';') -ne ([string]$before).TrimEnd(';')) {
+  Write-Output "Entry counts: $(@(([string]$before).Split(';')).Count) before, $(@(([string]$after).Split(';')).Count) after"
+  if ($after -like "*$target*") { throw 'Chinar PATH entry left behind' }
+  throw 'PATH not restored'
+}
 Write-Output 'Windows install, clean PATH, portable and uninstall checks passed'
