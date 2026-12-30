@@ -54,4 +54,41 @@ response headers and browser engine.
 
 ## Implementation
 
-Each stage lands through a separate tested pull request. The scanner and parser feed a type-checking bytecode compiler, followed by a stack VM, a native command line and a WebAssembly playground. The design draws on [Crafting Interpreters](https://craftinginterpreters.com/).
+The [lexer](src/lexer.c) keeps slices into the input. The [parser](src/parser.c)
+builds a syntax tree in pages of 128 nodes. The [compiler](src/compiler.c)
+checks types and emits stack bytecode, then frees the tree. The [VM](src/vm.c)
+uses a fixed operand stack and a separate call stack. Immutable strings live
+until the program is released. There is no per-iteration heap allocation for
+numeric loops. The design draws on [Crafting Interpreters](https://craftinginterpreters.com/).
+
+### Semantics and limits
+
+Identifiers use ASCII letters, digits and underscores and cannot start with a
+digit. Strings use double quotes and support backslash, quote, newline, carriage
+return and tab escapes. Functions may call themselves or later functions.
+Their variables are local. Pass top-level data through parameters.
+
+Arithmetic requires matching types. Integer division truncates toward zero.
+`%` takes integers. Overflow, non-finite results and zero divisors halt execution.
+`aur` and `ya` short-circuit. Only `pakka` values work as conditions.
+The first version has scalar types only. It has no modules, external calls or file
+operations in Chinar code.
+
+Each run allows 64 KiB of source, 64 KiB of output, 10 million instructions,
+256 active calls, 4,096 operand slots, 128 functions and 256 simultaneous
+locals per frame. The browser additionally caps WebAssembly linear memory at
+16 MiB and stops a worker after five seconds. These are resource limits.
+Use process isolation if running untrusted programs with the native CLI.
+
+### Verification and performance
+
+`node build.mjs` runs unit, CLI, example and deterministic input mutation tests.
+On Linux with Clang, use `CC=clang SANITIZE=1 node build.mjs` to enable
+AddressSanitizer and UndefinedBehaviorSanitizer. Browser tests are described above.
+
+Run `node build.mjs --bench` for the [integer loop benchmark](bench/loop.c).
+It checks the checksum, then times 500,000 iterations of the same recurrence
+in Chinar and optimized C. The VM timing excludes compilation and includes
+formatting one result. The C reference writes to a volatile sink. The reported
+peak counts live operand slots only, excluding reserved stack space, compiler
+allocations and buffers. Timings vary with the machine and workload.
