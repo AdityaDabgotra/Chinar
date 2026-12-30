@@ -14,6 +14,12 @@ for (const [name, expected] of Object.entries(examples)) {
 assert.match(run('bol(1)\nbol(3/0)').error, /^2:6: Zero/);
 assert.match(run('maan pakka x = 3').error, /Type/);
 assert.match(run('jabtak (haan) {}').error, /limit/);
+const checked = run('bol(1 / 0)\njabtak (haan) {}', {checkOnly:true});
+assert.equal(checked.error, '');
+assert.equal(checked.steps, 0);
+assert.equal(checked.peak, 0);
+assert.equal(checked.output, '');
+assert.match(run('maan pakka x = 3', {checkOnly:true}).error, /Type/);
 assert.match(run('('.repeat(65536)).error, /brackets/);
 assert.match(run('1+'.repeat(32767)+'1').error, /Expression/);
 assert.throws(() => run('🫖'.repeat(16385)), /limit/);

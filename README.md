@@ -8,7 +8,7 @@
 
 [![Native checks](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AdityaDabgotra/Chinar/actions/workflows/check.yml)
 
-[**Download Chinar**](https://github.com/AdityaDabgotra/Chinar/releases/latest) · [Install](#installation) · [First program](#your-first-program) · [Syntax guide](#syntax-guide) · [Playground](#browser-playground) · [Troubleshooting](#troubleshooting)
+[**Download Chinar**](https://github.com/AdityaDabgotra/Chinar/releases/latest) · [VS Code](#vs-code) · [Install](#installation) · [First program](#your-first-program) · [Syntax guide](#syntax-guide) · [Playground](#browser-playground) · [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -22,10 +22,44 @@ bol("Chai tayyar!", cups, "cups")
 
 | I want to… | Start here | What I need |
 | --- | --- | --- |
+| Write and run `.chn` files in VS Code | [VS Code extension](#vs-code) | Desktop VS Code 1.96 or newer |
 | Run `.chn` files in a terminal | [Windows](#windows) · [macOS](#macos) · [Linux](#linux) | A [prebuilt package](#installation) |
 | Edit and run code in my browser | [Local playground](#browser-playground) | Node.js and WASI SDK 35 |
 | Learn the language | [Syntax guide](#syntax-guide) · [Example programs](#example-programs) | A text editor or the playground |
 | Work on the compiler | [Build and test](#build-and-test) | Node.js and GCC or Clang |
+
+## VS Code
+
+[**Download Chinar for VS Code · 0.1.0 (.vsix)**](https://github.com/AdityaDabgotra/Chinar/releases/download/chinar-vscode-0.1.0/chinar-0.1.0.vsix) · [Release notes and checksum](https://github.com/AdityaDabgotra/Chinar/releases/tag/chinar-vscode-0.1.0)
+
+The extension includes the Chinar compiler and bytecode VM. You can run programs offline inside desktop VS Code on Windows, macOS or Linux. The [CLI installer](#installation) is optional if you also want the `chinar` terminal command.
+
+1. Download the **VSIX** above. Open VS Code and select the **Extensions** view.
+2. Open the **…** menu, choose **Install from VSIX…**, and select `chinar-0.1.0.vsix`. Reload if prompted.
+3. Create `hello.chn`. Type `chai` and choose **First Chinar program** from suggestions. Use **Tab** to move between fields.
+4. Click **▶ Run Chinar File** in the editor title bar. Open **View → Output** and choose **Chinar** to see `Chai tayyar! 3 cups`.
+
+You can also run **Chinar: Run Chinar File** from the Command Palette or press **Ctrl+Alt+R** on Windows and Linux, **Cmd+Option+R** on macOS. Run uses the current editor text, including unsaved changes.
+
+| Feature | Try it |
+| --- | --- |
+| Syntax highlighting | Open any `.chn` file. If it shows **Plain Text**, choose **Chinar** in the language picker. |
+| Autocomplete and hover | Type part of a keyword, local variable, parameter or function name. Trigger suggestions with **Ctrl+Space**. Hover for a type or definition. |
+| Live diagnostics | Try `maan ginti cups = na`. The first compiler error appears in **Problems**. Change `na` to `3` to clear it. Runtime errors appear when you click Run. |
+| Snippets | Try `chai`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
+
+<details>
+<summary><strong>Install from a terminal, update or remove</strong></summary>
+
+With the VS Code command on your PATH, run this from the download folder.
+
+```sh
+code --install-extension ./chinar-0.1.0.vsix
+```
+
+For updates, install a newer VSIX from [GitHub Releases](https://github.com/AdityaDabgotra/Chinar/releases). To remove the extension, find **Chinar** in Extensions and select **Uninstall**. Your programs and native CLI installation stay in place.
+
+</details>
 
 ## Installation
 
@@ -162,7 +196,7 @@ bol("Namaste,", naam)
 bol("Chai ka bill:", total, "rupees")
 ```
 
-Open a terminal in the folder containing your file and run the installed command.
+In [VS Code](#vs-code), click **▶ Run Chinar File**. For the CLI, open a terminal in the folder containing your file and run the installed command.
 
 ```sh
 chinar hello.chn
@@ -538,6 +572,21 @@ For a Git checkout, run `git pull --ff-only` in the repository and repeat the bu
 To uninstall, remove the Chinar executable you built or copied and any Chinar-specific `PATH` entry you added. Keep your own `.chn` files. Other projects may still need Git, GCC, Node.js or the SDK.
 
 </details>
+
+### Build the VS Code extension
+
+For extension developers, use Node.js 24, npm and the [WASI SDK setup](#browser-playground). From the repository root, generate the shared engine and package the extension.
+
+```sh
+node wasm/build.mjs
+cd vscode
+npm ci --ignore-scripts
+npm run prepareRuntime
+npm test
+npm run package
+```
+
+The VSIX appears in `vscode/`. The [extension tests](vscode/test) check TextMate tokenization, completions, snippet defaults and the bundled runtime. The runtime only compiles while editing. It executes code in a separate worker when you request a run.
 
 ## Under the hood
 

@@ -20,12 +20,12 @@ export async function engine(binary) {
   const { exports: vm } = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi });
   memory = vm.memory;
   vm._initialize();
-  return source => {
+  return (source, { checkOnly = false } = {}) => {
     if (typeof source !== 'string' || source.length > limit) throw new Error('64 KiB limit');
     const data = encoder.encode(source);
     if (data.length > limit) throw new Error('64 KiB limit');
     new Uint8Array(vm.memory.buffer, vm.input(), data.length).set(data);
-    const length = vm.run(data.length);
+    const length = checkOnly ? vm.check(data.length) : vm.run(data.length);
     // Reacquire the buffer in case malloc grew linear memory.
     const mem = vm.memory.buffer;
     const message = new Uint8Array(mem, vm.diagnostic(), 512);

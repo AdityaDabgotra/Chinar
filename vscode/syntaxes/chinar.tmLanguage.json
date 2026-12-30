@@ -1,0 +1,69 @@
+{
+  "name": "Chinar",
+  "scopeName": "source.chinar",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.chinar",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double.chinar",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.chinar",
+          "match": "\\\\[\"\\\\nrt]"
+        },
+        {
+          "name": "invalid.illegal.escape.chinar",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.chinar",
+      "match": "\\b(?:agar|warna|jabtak|bas|agla|wapas)\\b"
+    },
+    {
+      "name": "storage.modifier.chinar",
+      "match": "\\b(?:maan|jugaad)\\b"
+    },
+    {
+      "name": "storage.type.chinar",
+      "match": "\\b(?:ginti|dashamlav|lafz|pakka|khaali)\\b"
+    },
+    {
+      "name": "constant.language.boolean.chinar",
+      "match": "\\b(?:haan|na)\\b"
+    },
+    {
+      "name": "keyword.operator.logical.chinar",
+      "match": "\\b(?:aur|ya|nahi)\\b"
+    },
+    {
+      "name": "support.function.builtin.chinar",
+      "match": "\\b(?:bol)\\b"
+    },
+    {
+      "name": "entity.name.function.chinar",
+      "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+    },
+    {
+      "name": "constant.numeric.chinar",
+      "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b"
+    },
+    {
+      "name": "keyword.operator.chinar",
+      "match": "==|!=|<=|>=|[+*/%=<>-]"
+    },
+    {
+      "name": "punctuation.separator.chinar",
+      "match": "[,;]"
+    },
+    {
+      "name": "punctuation.section.chinar",
+      "match": "[{}()]"
+    }
+  ]
+}

@@ -13,15 +13,24 @@ unsigned steps(void) { return result.steps; }
 unsigned peak(void) { return result.peak; }
 unsigned bytecode(void) { return bytes; }
 
-unsigned run(unsigned size) {
+static unsigned evaluate(unsigned size, int check_only) {
     Program p=compile(source,size);
-    execute(&p,source,STEP_LIMIT,&result);
+    Error issue=p.error;
+    if (check_only) {
+        result.length=result.steps=result.peak=0;
+    } else {
+        execute(&p,source,STEP_LIMIT,&result);
+        issue=result.error;
+    }
     bytes=p.count*sizeof(Ins);
     error[0]=0;
-    if (result.error.message) {
-        Token at=result.error.at;
-        snprintf(error,sizeof error,"%u:%u: %s",at.line,at.col,result.error.message);
+    if (issue.message) {
+        Token at=issue.at;
+        snprintf(error,sizeof error,"%u:%u: %s",at.line,at.col,issue.message);
     }
     free_program(&p);
     return result.length;
 }
+
+unsigned run(unsigned size) { return evaluate(size,0); }
+unsigned check(unsigned size) { return evaluate(size,1); }
