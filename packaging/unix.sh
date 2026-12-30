@@ -23,7 +23,7 @@ case "$(uname -s)" in
   Darwin)
     platform=macos-universal
     clang "${flags[@]}" -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 "${sources[@]}" -o build/chinar -lm
-    lipo -verify_arch arm64 x86_64 build/chinar
+    lipo build/chinar -verify_arch arm64 x86_64
     codesign --force --sign - build/chinar
     codesign --verify --all-architectures build/chinar
     ;;
