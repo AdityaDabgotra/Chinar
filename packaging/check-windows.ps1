@@ -4,7 +4,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Use a disposable hosted runner' }
 $expected = .\build\chinar.exe --version
 $msi = (Get-Item build/dist/*.msi).FullName
-$target = Join-Path $env:LOCALAPPDATA 'Programs\Chinar'
+$target = Join-Path $env:LOCALAPPDATA 'Chinar'
 if (Test-Path -LiteralPath $target) { throw 'Unexpected existing installation' }
 $before = [Environment]::GetEnvironmentVariable('Path','User')
 function Invoke-ChinarMsi([string]$action) {
