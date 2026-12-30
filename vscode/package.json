@@ -1,0 +1,128 @@
+{
+  "name": "chinar",
+  "displayName": "Chinar",
+  "description": "Write and run .chn programs with a built-in Chinar compiler, live diagnostics, completions and snippets.",
+  "publisher": "AdityaDabgotra",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AdityaDabgotra/Chinar.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/AdityaDabgotra/Chinar#vs-code",
+  "bugs": {
+    "url": "https://github.com/AdityaDabgotra/Chinar/issues"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "chinar",
+    "chn",
+    "hinglish",
+    "compiler"
+  ],
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "files": [
+    "*.cjs",
+    "language-configuration.json",
+    "icon.png",
+    "runtime/*",
+    "syntaxes/*",
+    "snippets/*"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "chinar",
+        "extensions": [
+          ".chn"
+        ],
+        "aliases": [
+          "Chinar",
+          "chinar"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icon.png",
+          "dark": "./icon.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "chinar",
+        "scopeName": "source.chinar",
+        "path": "./syntaxes/chinar.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "chinar",
+        "path": "./snippets/chinar.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "chinar.run",
+        "category": "Chinar",
+        "title": "Run Chinar File",
+        "icon": "$(play)",
+        "enablement": "editorLangId == chinar"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "chinar.run",
+          "when": "resourceLangId == chinar",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "chinar.run",
+          "when": "editorLangId == chinar"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "chinar.run",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == chinar"
+      }
+    ]
+  },
+  "scripts": {
+    "prepareRuntime": "node test/prepare.mjs",
+    "test": "node test/unit.cjs",
+    "package": "vsce package --no-dependencies --skip-license"
+  },
+  "overrides": {
+    "minimatch": "11.0.31"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-textmate": "9.4.1",
+    "vscode-oniguruma": "2.0.1"
+  }
+}

@@ -1,0 +1,49 @@
+name: VS Code extension
+on:
+  pull_request:
+    paths:
+      - 'vscode/**'
+      - 'src/**'
+      - 'wasm/**'
+      - 'web/engine.mjs'
+      - 'test/wasm.mjs'
+      - '.github/workflows/vscode.yml'
+  push:
+    branches: [main]
+    tags: ['chinar-vscode-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Verify WASI SDK and build the shared engine
+        run: |
+          curl --fail --location --retry 3 --silent --show-error https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz -o "$RUNNER_TEMP/sdk.tar.gz"
+          echo "92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72  $RUNNER_TEMP/sdk.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/sdk"
+          tar -xzf "$RUNNER_TEMP/sdk.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/sdk"
+          WASI_SDK_PATH="$RUNNER_TEMP/sdk" node wasm/build.mjs
+      - name: Check grammar, completions, snippets and VM
+        working-directory: vscode
+        run: |
+          npm ci --ignore-scripts
+          npm run prepareRuntime
+          npm test
+          npm run package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chinar-vscode
+          path: vscode/*.vsix
+          if-no-files-found: error
+          retention-days: 7

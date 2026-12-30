@@ -1,0 +1,83 @@
+{
+  "Print values": {
+    "prefix": "bol",
+    "body": "bol(${1:\"Chai tayyar!\"})$0",
+    "description": "Print values"
+  },
+  "Declare a variable": {
+    "prefix": "maan",
+    "body": "maan ${1|ginti,dashamlav,lafz,pakka|} ${2:cups} = ${3:2}$0",
+    "description": "Declare a variable"
+  },
+  "If condition": {
+    "prefix": "agar",
+    "body": [
+      "agar (${1:haan}) {",
+      "\t${0:bol(\"Haan!\")}",
+      "}"
+    ],
+    "description": "If condition"
+  },
+  "If and else": {
+    "prefix": "agarwarna",
+    "body": [
+      "agar (${1:haan}) {",
+      "\t${2:bol(\"Haan!\")}",
+      "} warna {",
+      "\t${0:bol(\"Nahi!\")}",
+      "}"
+    ],
+    "description": "If and else"
+  },
+  "While loop": {
+    "prefix": "jabtak",
+    "body": [
+      "jabtak (${1:na}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "While loop"
+  },
+  "Count up": {
+    "prefix": "gin",
+    "body": [
+      "maan ginti ${1:i} = 0",
+      "jabtak ($1 < ${2:5}) {",
+      "\t${0:bol($1)}",
+      "\t$1 = $1 + 1",
+      "}"
+    ],
+    "description": "Count up"
+  },
+  "Function with return": {
+    "prefix": "jugaad",
+    "body": [
+      "jugaad ${1:ginti} ${2:doubleChai}(${3:ginti n}) {",
+      "\twapas ${0:n * 2}",
+      "}"
+    ],
+    "description": "Function with return"
+  },
+  "Void function": {
+    "prefix": "khaali",
+    "body": [
+      "jugaad khaali ${1:greet}(${2:lafz name}) {",
+      "\t${0:bol(\"Namaste,\", name)}",
+      "}"
+    ],
+    "description": "Void function"
+  },
+  "Return a value": {
+    "prefix": "wapas",
+    "body": "wapas ${0:0}",
+    "description": "Return a value"
+  },
+  "First Chinar program": {
+    "prefix": "chai",
+    "body": [
+      "maan ginti ${1:cups} = ${2:3}",
+      "bol(\"Chai tayyar!\", $1, \"cups\")$0"
+    ],
+    "description": "First Chinar program"
+  }
+}

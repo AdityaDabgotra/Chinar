@@ -1,6 +1,9 @@
 /.tools/
 /build/
 /web/chinar.wasm
+/vscode/runtime/
+/vscode/node_modules/
+*.vsix
 *.o
 *.exe
 .DS_Store
