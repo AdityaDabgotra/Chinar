@@ -30,6 +30,7 @@
 <option>chai.chn</option><option>fibonacci.chn</option><option>biscuit.chn</option><option>types.chn</option>
 <option>dabba.chn</option>
 <option>lafz.chn</option>
+<option>loops.chn</option>
 </select><svg><use href="#down"/></svg></label>
 <div class="actions">
 <button id="open" title="Open .chn file" aria-label="Open file"><svg><use href="#upload"/></svg></button>
@@ -83,6 +84,14 @@ bol(kaato(s, 0, 3), lambai(s))
 bol(dhundo(s, "nar"), jodo(s, "!"))
 bol(badlo(s, "Chi", "Su"))</pre>
 <p>Count from zero. Slices exclude the end. Search returns −1 for no match.</p>
+<h3>For loops</h3>
+<pre>chakkar (maan ginti i = 3; i > 0; i = i - 1) {
+    bol(i)
+}
+ghoomo (ginti i = 0 se 3 tak) {
+    bol(i)
+}</pre>
+<p>Ranges stop before the end. Use <code>agla</code> to advance or <code>bas</code> to exit.</p>
 <h3>Functions</h3>
 <pre>jugaad ginti square(ginti x) {
     wapas x * x

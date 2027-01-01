@@ -290,13 +290,31 @@ static int scope(Compiler *c, Node *n) {
 }
 
 static void loop(Compiler *c, Node *n) {
+    unsigned old_base=c->base, old_count=c->count;
+    c->base=c->count;
+    sequence(c,n->c);
+    if (c->out->error.message) goto done;
+    // Enter at the test once. Later iterations, including agla, go via the update.
+    int range=n->token.kind==GHOOMO;
+    unsigned first=0;
+    if (range || n->step) first=emit(c,n,JUMP,END,0);
     Loop active={c->loop,c->out->count,c->count,MAX_CODE};
     c->loop=&active;
-    if (expression(c,n->a)!=PAKKA) error(c,n,"Jabtak ko pakka condition do.");
-    unsigned end=emit(c,n,JUMP_FALSE,END,0);
+    if (range) {
+        unsigned start=c->out->count;
+        emit(c,n,GET,GINTI,old_count);
+        constant(c,n,GINTI,(Value){.i=1});
+        if (!c->out->error.message) fuse(c->out,start,INCREMENT,n->token.start);
+    } else if (n->step) sequence(c,n->step);
+    if (range || n->step) patch(c,first);
+    unsigned end=0;
+    if (n->a) {
+        if (expression(c,n->a)!=PAKKA) error(c,n,"Loop ko pakka condition do.");
+        end=emit(c,n,JUMP_FALSE,END,0);
+    }
     scope(c,n->b);
     emit(c,n,JUMP,END,active.start);
-    patch(c,end);
+    if (n->a) patch(c,end);
     // Unpatched breaks form a linked list in the jump operands.
     while (active.exits!=MAX_CODE && !c->out->error.message) {
         unsigned prev=c->out->code[active.exits].arg;
@@ -304,6 +322,10 @@ static void loop(Compiler *c, Node *n) {
         active.exits=prev;
     }
     c->loop=active.outer;
+done:
+    drop(c,n,old_count);
+    c->count=old_count;
+    c->base=old_base;
 }
 
 static int sequence(Compiler *c, Node *first) {
@@ -368,7 +390,7 @@ static int sequence(Compiler *c, Node *first) {
             }
             case LOOP: loop(c,n); break;
             case BREAK: case CONTINUE:
-                if (!c->loop) { error(c,n,"Pehle jabtak lagao! Yeh loop ke andar chalega."); break; }
+                if (!c->loop) { error(c,n,"Pehle loop lagao! Yeh loop ke andar chalega."); break; }
                 drop(c,n,c->loop->locals);
                 if (n->form==CONTINUE) emit(c,n,JUMP,END,c->loop->start);
                 else c->loop->exits=emit(c,n,JUMP,END,c->loop->exits);

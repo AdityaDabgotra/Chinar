@@ -173,6 +173,71 @@ static int boundary(Parser *p) {
     return p->now.kind==END || p->now.kind==RB || p->now.kind==SEMI ||
            p->last.line != p->now.line;
 }
+static Node *declaration(Parser *p) {
+    Node *n;
+    Kind k=type(p,0);
+    n=make(p,DECL,need(p,ID,"Variable ka naam likho."));
+    n->type=k;
+    need(p,SET,"Naam ke baad = aur value likho.");
+    n->a=expr(p,1);
+    return n;
+}
+
+static Node *assignment(Parser *p) {
+    Node *n;
+    Token t=p->now;
+    Node *e=expr(p,1);
+    if (e->form==INDEX && match(p,SET)) {
+        n=make(p,STORE_INDEX,e->token);
+        n->a=e->a;
+        n->b=e->b;
+        n->c=expr(p,1);
+    } else if (e->form==VALUE && e->token.kind==ID && match(p,SET)) {
+        n=make(p,ASSIGN,e->token);
+        n->a=expr(p,1);
+    } else {
+        n=make(p,DISCARD,t);
+        n->a=e;
+    }
+    return n;
+}
+
+// A loop has a condition (a), body (b), initializer (c) and optional update.
+static Node *for_loop(Parser *p, Token t) {
+    Node *n=make(p,LOOP,t);
+    need(p,LP,"Loop ke baad ( lagao.");
+    if (t.kind==CHAKKAR) {
+        if (p->now.kind!=SEMI) n->c=match(p,MAAN) ? declaration(p) : assignment(p);
+        need(p,SEMI,"Chakkar mein shuru ke baad ; lagao.");
+        if (p->now.kind!=SEMI) n->a=expr(p,1);
+        need(p,SEMI,"Chakkar mein condition ke baad ; lagao.");
+        if (p->now.kind!=RP) n->step=assignment(p);
+    } else {
+        need(p,GINTI,"Ghoomo ka counter ginti rakho.");
+        Node *counter=make(p,DECL,need(p,ID,"Counter ko naam do."));
+        counter->type=GINTI;
+        need(p,SET,"Counter ke baad = lagao.");
+        counter->a=expr(p,1);
+        need(p,SE,"Range mein se lagao.");
+        Node *limit=expr(p,1);
+        Token end=need(p,TAK,"Range ke baad tak lagao.");
+        // The reserved word tak gives the cached limit an inaccessible name.
+        Node *bound=make(p,DECL,end);
+        bound->type=GINTI;
+        bound->a=limit;
+        counter->next=bound;
+        n->c=counter;
+        end.kind=LT;
+        n->a=make(p,BINARY,end);
+        n->a->a=make(p,VALUE,counter->token);
+        end.kind=ID;
+        n->a->b=make(p,VALUE,end);
+    }
+    need(p,RP,"Loop ka ) lagao.");
+    n->b=block(p);
+    return n;
+}
+
 static Node *statement(Parser *p, int top) {
     Token t=p->now;
     Node *n;
@@ -186,6 +251,7 @@ static Node *statement(Parser *p, int top) {
         n->b=block(p);
         return n;
     }
+    if (match(p,CHAKKAR) || match(p,GHOOMO)) return for_loop(p,t);
     if (match(p,AGAR) || match(p,JABTAK)) {
         n=make(p,t.kind==AGAR ? IF : LOOP,t);
         need(p,LP,"Condition se pehle ( lagao.");
@@ -196,11 +262,7 @@ static Node *statement(Parser *p, int top) {
         return n;
     }
     if (match(p,MAAN)) {
-        Kind k=type(p,0);
-        n=make(p,DECL,need(p,ID,"Variable ka naam likho."));
-        n->type=k;
-        need(p,SET,"Naam ke baad = aur value likho.");
-        n->a=expr(p,1);
+        n=declaration(p);
     } else if (match(p,BOL)) {
         n=make(p,PRINT,t);
         need(p,LP,"bol ke baad ( lagao.");
@@ -211,19 +273,7 @@ static Node *statement(Parser *p, int top) {
     } else if (match(p,BAS) || match(p,AGLA)) {
         n=make(p,t.kind==BAS ? BREAK : CONTINUE,t);
     } else {
-        Node *e=expr(p,1);
-        if (e->form==INDEX && match(p,SET)) {
-            n=make(p,STORE_INDEX,e->token);
-            n->a=e->a;
-            n->b=e->b;
-            n->c=expr(p,1);
-        } else if (e->form==VALUE && e->token.kind==ID && match(p,SET)) {
-            n=make(p,ASSIGN,e->token);
-            n->a=expr(p,1);
-        } else {
-            n=make(p,DISCARD,t);
-            n->a=e;
-        }
+        n=assignment(p);
     }
     if (!boundary(p)) fail(p,"Ruko zara! Nayi line ya ; lagao.");
     return n;

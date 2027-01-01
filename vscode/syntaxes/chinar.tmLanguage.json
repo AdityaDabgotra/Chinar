@@ -23,7 +23,7 @@
     },
     {
       "name": "keyword.control.chinar",
-      "match": "\\b(?:agar|warna|jabtak|bas|agla|wapas)\\b"
+      "match": "\\b(?:agar|warna|jabtak|chakkar|ghoomo|se|tak|bas|agla|wapas)\\b"
     },
     {
       "name": "storage.modifier.chinar",

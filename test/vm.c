@@ -61,5 +61,17 @@ int main(void) {
     check("maan lafz s=\"x\"; jabtak(lambai(s)<65536){s=jodo(s,s)} badlo(s,\"x\",\"xx\")",NULL);
     check("maan dabba lafz a=[jodo(\"a\",\"b\")]; maan lafz s=saaf(\" ok \"); maan ginti i=0;"
           "jabtak(i<3000){maan lafz t=jodo(s,a[0]); i=i+1} bol(a,s)","[ab] ok\n");
+    check("maan ginti i=42; chakkar(maan ginti i=3;i>0;i=i-1){"
+          "maan ginti a=i; agar(i==2){agla} bol(a)} bol(i)","3\n1\n42\n");
+    check("maan ginti n=3; ghoomo(ginti i=0 se n tak){n=0; agar(i==1){agla} bol(i)}"
+          "ghoomo(ginti i=4 se 1 tak){bol(0)}","0\n2\n");
+    check("ghoomo(ginti i=-1 se 1 tak){ghoomo(ginti j=2 se 5 tak){"
+          "maan ginti a=i+j; agar(j==3){bas} bol(a)}}","1\n2\n");
+    check("maan ginti i=0; chakkar(;;){i=i+1; agar(i==5){bas}} bol(i)","5\n");
+    check("jugaad ginti f(){ghoomo(ginti i=0 se 5 tak){wapas i} wapas 9} bol(f())","0\n");
+    check("chakkar(maan ginti i=0; i<3000; i=i+1){maan dabba ginti a=[i]; agla}", "");
+    assert(r.peak<8);
+    check("ghoomo(ginti i=2147483646 se 2147483647 tak){bol(i)}","2147483646\n");
+    check("chakkar(;;){}",NULL);
     puts("vm passed");
 }

@@ -27,7 +27,9 @@ int main(void) {
         "bol([1]==[1])", "maan dabba ginti a=[]; daalo(a)", "maan ginti x=haan", "maan ginti a=2; a=\"oops\"", "agar(1){}", "bol(x)",
         "jugaad ginti f(){agar(haan){wapas 2}}", "jugaad khaali f(){} bol(f())",
         "jugaad ginti f(ginti x){wapas x} f(1.5)", "bas", "agla", "wapas 3",
-        "bol(1 + 1.0)", "bol(haan < na)", "bol(2147483648)", "maan lafz a=1",
+        "chakkar(maan ginti i=0;i<5;i=i+1){} bol(i)", "ghoomo(ginti i=0 se 3 tak){} bol(i)",
+        "chakkar(;1;){}", "chakkar(maan ginti i=0 i<2; i=i+1){}", "ghoomo(ginti i=0 se na tak){}",
+        "ghoomo(ginti i=0 se 1){}", "chakkar(;;maan ginti x=1){}", "bol(1 + 1.0)", "bol(haan < na)", "bol(2147483648)", "maan lafz a=1",
         "jugaad khaali f(){} f(2)", "maan ginti a=1; maan ginti a=2", "bol(nope())"
     };
     for (size_t i=0; i<sizeof bad/sizeof *bad; i++) {

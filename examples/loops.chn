@@ -1,0 +1,8 @@
+maan dabba ginti marks = [81, 92, 73]
+chakkar (maan ginti i = 0; i < lambai(marks); i = i + 1) {
+    agar (marks[i] < 80) { agla }
+    bol("Shabaash!", marks[i])
+}
+ghoomo (ginti lap = 1 se 4 tak) {
+    bol("Chakkar", lap)
+}
