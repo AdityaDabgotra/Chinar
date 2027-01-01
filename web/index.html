@@ -28,6 +28,7 @@
 <div class="bar">
 <label class="examples" title="Choose an example"><svg><use href="#file"/></svg><select aria-label="Choose an example" id="examples">
 <option>chai.chn</option><option>fibonacci.chn</option><option>biscuit.chn</option><option>types.chn</option>
+<option>dabba.chn</option>
 </select><svg><use href="#down"/></svg></label>
 <div class="actions">
 <button id="open" title="Open .chn file" aria-label="Open file"><svg><use href="#upload"/></svg></button>
@@ -67,6 +68,13 @@ bol(cups, drink)</pre>
     cups = cups - 1
 }</pre>
 <p>Use <code>bas</code> to exit, <code>agla</code> to continue, <code>ya</code> for OR, <code>nahi</code> for NOT and <code>na</code> for false.</p>
+<h3>Arrays</h3>
+<pre>maan dabba ginti marks = [90, 80]
+marks[0] = 95
+daalo(marks, 100)
+bol(marks, lambai(marks))
+bol(nikaalo(marks))</pre>
+<p>Indexes start at zero. All values in a dabba share one type.</p>
 <h3>Functions</h3>
 <pre>jugaad ginti square(ginti x) {
     wapas x * x

@@ -1,4 +1,9 @@
 {
+  "Declare an array": {
+    "prefix": "dabba",
+    "body": "maan dabba ${1:ginti} ${2:marks} = [${3:90, 80}]$0",
+    "description": "Create a typed array"
+  },
   "Print values": {
     "prefix": "bol",
     "body": "bol(${1:\"Chai tayyar!\"})$0",

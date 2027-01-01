@@ -63,10 +63,12 @@ static Token need(Parser *p, Kind k, const char *msg) {
 }
 
 static Kind type(Parser *p, int allow_void) {
+    int array=match(p,DABBA);
+    if (array) allow_void=0;
     Kind k = p->now.kind;
     if (k >= GINTI && k <= (allow_void ? KHAALI : LAFZ)) advance(p);
     else fail(p,"Type bhool gaye? Naam se pehle ginti, dashamlav, pakka ya lafz likho.");
-    return k;
+    return array ? array_of(k) : k;
 }
 
 static unsigned precedence(Kind k) {
@@ -108,7 +110,17 @@ static Node *expr(Parser *p, unsigned min) {
     p->depth++;
     Token t=advance(p);
     Node *left;
-    if (t.kind==LP) {
+    if (t.kind==LS) {
+        left=make(p,ARRAY,t);
+        Node **tail=&left->a;
+        if (!match(p,RS)) {
+            do {
+                *tail=expr(p,1);
+                tail=&(*tail)->next;
+            } while (match(p,COMMA));
+            need(p,RS,"Dabba band karo! ] lagao.");
+        }
+    } else if (t.kind==LP) {
         left=expr(p,1);
         need(p,RP,") lagao, bracket band karo.");
     } else if (t.kind==MINUS || t.kind==NAHI) {
@@ -124,6 +136,13 @@ static Node *expr(Parser *p, unsigned min) {
         if (!p->tree.error.message) p->now=t;
         fail(p,"Yahan value, naam ya (expression) likho.");
         left=&p->dummy;
+    }
+    while (p->last.line==p->now.line && p->now.kind==LS) {
+        Node *index=make(p,INDEX,advance(p));
+        index->a=left;
+        index->b=expr(p,1);
+        need(p,RS,"Index ke baad ] lagao.");
+        left=index;
     }
     while (precedence(p->now.kind) >= min) {
         Token op=advance(p);
@@ -193,7 +212,12 @@ static Node *statement(Parser *p, int top) {
         n=make(p,t.kind==BAS ? BREAK : CONTINUE,t);
     } else {
         Node *e=expr(p,1);
-        if (e->form==VALUE && e->token.kind==ID && match(p,SET)) {
+        if (e->form==INDEX && match(p,SET)) {
+            n=make(p,STORE_INDEX,e->token);
+            n->a=e->a;
+            n->b=e->b;
+            n->c=expr(p,1);
+        } else if (e->form==VALUE && e->token.kind==ID && match(p,SET)) {
             n=make(p,ASSIGN,e->token);
             n->a=expr(p,1);
         } else {

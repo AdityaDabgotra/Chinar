@@ -2,6 +2,10 @@
 
 const words = {
   maan: ['Keyword', 'Declare a variable with an explicit type and initial value.'],
+  dabba: ['TypeParameter', 'Growable array. Use maan dabba ginti marks = [90, 80].'],
+  lambai: ['Function', 'lambai(array) returns the element count.'],
+  daalo: ['Function', 'daalo(array, value) appends a value.'],
+  nikaalo: ['Function', 'nikaalo(array) removes and returns the last value.'],
   ginti: ['TypeParameter', 'Signed 32-bit integer, for example 42.'],
   dashamlav: ['TypeParameter', '64-bit floating-point number, for example 12.5.'],
   lafz: ['TypeParameter', 'Immutable text in double quotes.'],
@@ -41,22 +45,30 @@ function suggestions(text, cursor) {
     list.push({value, start:match.index});
   }
   const get = i => list[i]?.value;
+  function readType(i) {
+    const array=get(i)==='dabba';
+    const k=get(i+Number(array));
+    if (!types.has(k) && (array || k!=='khaali')) return;
+    return {type:array ? 'dabba '+k : k, end:i+1+Number(array)};
+  }
   const functions = new Map();
   const bodies = new Map();
   for (let i=0; i<list.length; i++) {
-    if (get(i)!=='jugaad' || !identifier(get(i+2)) || get(i+3)!=='(') continue;
-    const name = get(i+2);
-    const params = [];
-    let j=i+4;
-    while (types.has(get(j)) && identifier(get(j+1))) {
-      params.push({name:get(j+1), type:get(j)});
-      j+=2;
+    if (get(i)!=='jugaad') continue;
+    const result=readType(i+1);
+    if (!result || !identifier(get(result.end)) || get(result.end+1)!=='(') continue;
+    const name=get(result.end);
+    const params=[];
+    let j=result.end+2, param;
+    while ((param=readType(j)) && identifier(get(param.end))) {
+      params.push({name:get(param.end),type:param.type});
+      j=param.end+1;
       if (get(j)!==',') break;
       j++;
     }
     if (get(j)!==')') continue;
     const signature = params.map(p => p.type+' '+p.name).join(', ');
-    functions.set(name, {name,kind:'Function',detail:get(i+1)+' '+name+'('+signature+')',params});
+    functions.set(name, {name,kind:'Function',detail:result.type+' '+name+'('+signature+')',params});
     if (get(j+1)==='{') bodies.set(j+1,params);
   }
 
@@ -74,9 +86,10 @@ function suggestions(text, cursor) {
     } else if (token==='}' && scopes.length>1) {
       scopes.pop();
       if (scopes.length===1) inFunction=false;
-    } else if (token==='maan' && types.has(get(i+1)) && identifier(get(i+2)) &&
-               get(i+3)==='=' && list[i+3].start<cursor) {
-      scopes.at(-1).set(get(i+2),get(i+1));
+    } else if (token==='maan') {
+      const t=readType(i+1);
+      if (t && identifier(get(t.end)) && get(t.end+1)==='=' && list[t.end+1].start<cursor)
+        scopes.at(-1).set(get(t.end),t.type);
     }
   }
   const prefix = text.slice(0,cursor).match(/[A-Za-z_]\w*$/)?.[0];
@@ -86,11 +99,12 @@ function suggestions(text, cursor) {
   }
   const items = new Map();
   for (const [name,[kind,detail]] of Object.entries(words)) {
-    if ((last==='maan' || last==='jugaad') && !types.has(name) &&
+    if (last==='dabba' && !types.has(name)) continue;
+    if (name!=='dabba' && (last==='maan' || last==='jugaad') && !types.has(name) &&
         !(last==='jugaad' && name==='khaali')) continue;
     items.set(name,{name,kind,detail});
   }
-  if (last==='maan' || last==='jugaad') return [...items.values()];
+  if (last==='dabba' || last==='maan' || last==='jugaad') return [...items.values()];
   for (const [name,fn] of functions) items.set(name,fn);
   for (const scope of scopes.slice(inFunction ? 1 : 0)) {
     for (const [name,type] of scope) items.set(name,{name,kind:'Variable',detail:type+' '+name});

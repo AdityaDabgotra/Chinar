@@ -46,7 +46,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 | Syntax highlighting | Open any `.chn` file. If it shows **Plain Text**, choose **Chinar** in the language picker. |
 | Autocomplete and hover | Type part of a keyword, local variable, parameter or function name. Trigger suggestions with **Ctrl+Space**. Hover for a type or definition. |
 | Live diagnostics | Try `maan ginti cups = na`. The first compiler error appears in **Problems**. Change `na` to `3` to clear it. Runtime errors appear when you click Run. |
-| Snippets | Try `chai`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
+| Snippets | Try `chai`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
 
 <details>
 <summary><strong>Install from a terminal, update or remove</strong></summary>
@@ -65,7 +65,7 @@ For updates, install a newer VSIX from [GitHub Releases](https://github.com/Adit
 
 [**Download Chinar v0.1.1 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.1)
 
-The downloads below contain the ready-to-run Chinar command and four example programs. You don't need GCC, Git, Node.js or a source checkout to run `.chn` files. If you're browsing the release page, choose a package under **Assets**. The two **Source code** archives are for developers.
+The downloads below contain the ready-to-run Chinar command and example programs. You don't need GCC, Git, Node.js or a source checkout to run `.chn` files. If you're browsing the release page, choose a package under **Assets**. The two **Source code** archives are for developers.
 
 | Platform | Installer | Portable download |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Change `bill(3, 15)` to `bill(4, 15)`, save and run again. The bill should be **
 
 ## Syntax guide
 
-[Types](#types-and-variables) · [Strings](#strings-and-output) · [Operators](#operators) · [Decisions](#decisions) · [Loops](#loops) · [Functions](#functions) · [Scope](#scope) · [Keywords](#keyword-cheat-sheet)
+[Types](#types-and-variables) · [Arrays](#arrays) · [Strings](#strings-and-output) · [Operators](#operators) · [Decisions](#decisions) · [Loops](#loops) · [Functions](#functions) · [Scope](#scope) · [Keywords](#keyword-cheat-sheet)
 
 Each code block in this guide can run on its own. Comments beginning with `//` show the expected results.
 
@@ -249,6 +249,23 @@ bol(drink, cups, price, ready)  // Chai 3 12.5 haan
 
 Write decimal literals with digits on both sides of the point, such as `0.5` and `2.0`. Numeric literals use base 10. Chinar has no implicit numeric conversions. For example, use `2.0 * 12.5` when both operands should be `dashamlav`.
 
+### Arrays
+
+A `dabba` is a growable, one-dimensional array. Choose one element type from `ginti`, `dashamlav`, `pakka` and `lafz`. Indexes start at zero.
+
+```text
+maan dabba ginti marks = [90, 80]
+marks[1] = 95
+daalo(marks, 100)
+bol(marks, lambai(marks))  // [90, 95, 100] 3
+bol(nikaalo(marks))         // 100
+bol(marks[0])               // 90
+```
+
+`daalo` appends one value. `nikaalo` removes and returns the last value. Removing from an empty array or indexing outside `0` through `lambai(marks) - 1` stops with a line and column. An empty literal needs a target type, as in `maan dabba lafz names = []`.
+
+Assignment and function calls share the same array. Changes to elements are visible through every reference. Use `dabba ginti` in parameter and return types too. Compare individual elements instead of whole arrays.
+
 ### Strings and output
 
 `bol(...)` prints its arguments with one space between them, then adds a newline. `bol()` prints a blank line. You can print several types together. Use commas to combine text and numbers in output.
@@ -278,7 +295,7 @@ The table runs from highest precedence to lowest. Use parentheses to group expre
 | `*`, `/`, `%` | Multiply, divide, remainder | Matching numbers, `%` requires `ginti` |
 | `+`, `-` | Add, subtract | Matching numbers |
 | `<`, `<=`, `>`, `>=` | Compare order | Matching numbers |
-| `==`, `!=` | Equal, unequal | Any two values of the same type |
+| `==`, `!=` | Equal, unequal | Two scalar values of the same type |
 | `aur` | Logical AND | `pakka` |
 | `ya` | Logical OR | `pakka` |
 
@@ -377,6 +394,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | Data | `maan` · `ginti` · `dashamlav` · `pakka` · `lafz` | Declare · integer · float · boolean · string |
 | Truth | `haan` · `na` · `aur` · `ya` · `nahi` | True · false · and · or · not |
 | Decisions | `agar` · `warna` | If · else |
+| Arrays | `dabba` · `lambai` · `daalo` · `nikaalo` | Array · length · append · pop |
 | Loops | `jabtak` · `bas` · `agla` | While · break · continue |
 | Functions | `jugaad` · `wapas` · `khaali` | Function · return · void |
 | Output | `bol` | Print a line |
@@ -388,6 +406,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | [chai.chn](examples/chai.chn) | Change the cup count to zero to see the `warna` branch. |
 | [biscuit.chn](examples/biscuit.chn) | Follow the counter through `agla` and `bas`. |
 | [fibonacci.chn](examples/fibonacci.chn) | Trace how two recursive calls produce the next number. |
+| [dabba.chn](examples/dabba.chn) | Update marks, append a bonus and pop it off again. |
 | [types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
 
 ## Browser playground
@@ -612,9 +631,10 @@ The VSIX appears in `vscode/`. The [extension tests](vscode/test) check TextMate
 | Execution | 10 million VM steps per run |
 | Functions and calls | 128 function definitions and 256 active calls |
 | Variables and stack | 256 simultaneous locals per frame, including parameters, and 4,096 operand slots |
+| Managed heap | 4 MiB per run, with automatic collection of unused objects |
 | Browser | 16 MiB WebAssembly linear memory and a 5-second worker timeout |
 
-The current language supports scalar values. Arrays, user-defined types, modules, interactive input, file I/O and external calls are outside this version. The native CLI has resource limits but provides no system sandbox. Isolate untrusted programs.
+User-defined types, modules, interactive input, file I/O and external calls are outside this version. The native CLI has resource limits but provides no system sandbox. Isolate untrusted programs.
 
 ### Build and test
 

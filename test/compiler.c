@@ -21,7 +21,9 @@ int main(void) {
         free_program(&p);
     }
     const char *bad[]={
-        "maan ginti x=haan", "maan ginti a=2; a=\"oops\"", "agar(1){}", "bol(x)",
+        "maan dabba ginti a=[1,na]", "maan dabba ginti a=[1]; a[0]=na", "daalo([2],na)",
+        "bol([])", "bol([1][na])", "nikaalo()", "lambai(1)", "bol([[1]])",
+        "bol([1]==[1])", "maan dabba ginti a=[]; daalo(a)", "maan ginti x=haan", "maan ginti a=2; a=\"oops\"", "agar(1){}", "bol(x)",
         "jugaad ginti f(){agar(haan){wapas 2}}", "jugaad khaali f(){} bol(f())",
         "jugaad ginti f(ginti x){wapas x} f(1.5)", "bas", "agla", "wapas 3",
         "bol(1 + 1.0)", "bol(haan < na)", "bol(2147483648)", "maan lafz a=1",

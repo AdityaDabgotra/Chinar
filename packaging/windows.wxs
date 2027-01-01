@@ -28,6 +28,7 @@
                 <File Source="examples\chai.chn" />
                 <File Source="examples\biscuit.chn" />
                 <File Source="examples\fibonacci.chn" />
+                <File Source="examples\dabba.chn" />
                 <File Source="examples\types.chn" />
                 <RemoveFolder Id="RemoveExamples" On="uninstall" />
               </Component>

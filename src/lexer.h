@@ -11,8 +11,13 @@ typedef enum {
     MAAN, JUGAAD, WAPAS, BOL, AGAR, WARNA, JABTAK, BAS, AGLA,
     HAAN, NA, AUR, YA, NAHI, GINTI, DASHAMLAV, PAKKA, LAFZ, KHAALI,
     LP, RP, LB, RB, COMMA, SEMI, PLUS, MINUS, STAR, SLASH, MOD,
-    SET, EQ, NE, LT, LE, GT, GE
+    SET, EQ, NE, LT, LE, GT, GE, LS, RS, DABBA,
+    ARRAY_INT, ARRAY_FLOAT, ARRAY_BOOL, ARRAY_TEXT
 } Kind;
+
+static inline int array_type(Kind k) { return k>=ARRAY_INT && k<=ARRAY_TEXT; }
+static inline Kind element(Kind k) { return (Kind)(k-ARRAY_INT+GINTI); }
+static inline Kind array_of(Kind k) { return (Kind)(k-GINTI+ARRAY_INT); }
 
 typedef struct {
     Kind kind;

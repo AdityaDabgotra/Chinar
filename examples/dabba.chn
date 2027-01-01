@@ -1,0 +1,6 @@
+maan dabba ginti marks = [90, 80, 70]
+marks[1] = 95
+daalo(marks, 100)
+bol(marks, lambai(marks))
+bol("Bonus:", nikaalo(marks))
+bol(marks[0])
