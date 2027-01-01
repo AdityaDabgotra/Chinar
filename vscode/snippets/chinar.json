@@ -4,6 +4,11 @@
     "body": "maan dabba ${1:ginti} ${2:marks} = [${3:90, 80}]$0",
     "description": "Create a typed array"
   },
+  "Join two strings": {
+    "prefix": "jodo",
+    "body": "bol(jodo(${1:\"Namaste, \"}, ${2:\"Chinar\"}))$0",
+    "description": "Join and print two strings"
+  },
   "Print values": {
     "prefix": "bol",
     "body": "bol(${1:\"Chai tayyar!\"})$0",

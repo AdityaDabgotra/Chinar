@@ -30,6 +30,7 @@ typedef struct {
     const char *error;
 } Lexer;
 
+int valid_utf8(const char *src, size_t size);
 Lexer lexer(const char *src, size_t size);
 Token scan(Lexer *l);
 #endif

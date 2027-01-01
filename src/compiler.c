@@ -66,6 +66,9 @@ static Kind literal(Compiler *c, Node *n) {
     if (n->token.kind==TEXT) {
         if (!c->out->strings) c->out->strings=malloc(c->size+1);
         if (!c->out->strings) { error(c,n,"Lafz chhota karo, memory kam hai."); return END; }
+        // The byte before a literal is zero. Heap strings use it as a GC mark.
+        // Each pair of source quotes pays for this byte and the terminator.
+        c->out->strings[c->used++]=0;
         char *str=c->out->strings+c->used;
         for (unsigned i=1; i<len-1; i++) {
             char ch=s[i];
@@ -122,6 +125,25 @@ static int named(Compiler *c, Node *n, const char *name) {
 }
 
 static Kind builtin(Compiler *c, Node *n) {
+    static const struct { const char *name; Op op; unsigned arity; } text[]={
+        {"jodo",JOIN_TEXT,2}, {"kaato",SLICE_TEXT,3}, {"dhundo",FIND_TEXT,2},
+        {"badlo",REPLACE_TEXT,3}, {"chillao",UPPER_TEXT,1}, {"fusfusao",LOWER_TEXT,1},
+        {"saaf",TRIM_TEXT,1}
+    };
+    for (size_t i=0;i<sizeof text/sizeof *text;i++) {
+        if (!named(c,n,text[i].name)) continue;
+        Op op=text[i].op;
+        Node *arg=n->a;
+        for (unsigned j=0;j<text[i].arity;j++) {
+            if (!arg) { error(c,n,"Arguments kam hain! Function ka format dekho."); return END; }
+            Kind k=op==SLICE_TEXT && j ? GINTI : LAFZ;
+            if (typed(c,arg,k)!=k) error(c,arg,k==GINTI ? "Index mein ginti lagao." : "Yahan lafz lagao.");
+            arg=arg->next;
+        }
+        if (arg) error(c,arg,"Extra argument hatao.");
+        emit(c,n,op,LAFZ,text[i].arity);
+        return op==FIND_TEXT ? GINTI : LAFZ;
+    }
     Op op;
     if (named(c,n,"lambai")) op=LENGTH;
     else if (named(c,n,"daalo")) op=PUSH_ITEM;
@@ -133,6 +155,10 @@ static Kind builtin(Compiler *c, Node *n) {
         return END;
     }
     Kind array=expression(c,first);
+    if (op==LENGTH && array==LAFZ) {
+        emit(c,n,LENGTH,LAFZ,1);
+        return GINTI;
+    }
     if (!array_type(array)) { error(c,n,"Dabba kahan hai? Pehla argument dabba rakho."); return END; }
     if (other && typed(c,other,element(array))!=element(array))
         error(c,other,"Dabba ka type dekho! Usi type ki value daalo.");

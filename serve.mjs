@@ -7,7 +7,7 @@ const files = new Map([
   ['/', 'web/index.html'],
   ...['style.css','app.mjs','worker.mjs','engine.mjs','chinar.wasm','leaf.svg']
     .map(name => ['/' + name, 'web/' + name]),
-  ...['chai','fibonacci','biscuit','dabba','types'].map(name => ['/examples/' + name + '.chn', 'examples/' + name + '.chn'])
+  ...['chai','fibonacci','biscuit','dabba','lafz','types'].map(name => ['/examples/' + name + '.chn', 'examples/' + name + '.chn'])
 ]);
 const types = { html:'text/html', css:'text/css', mjs:'text/javascript', svg:'image/svg+xml',
   wasm:'application/wasm', chn:'text/plain' };

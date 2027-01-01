@@ -1,6 +1,23 @@
 #include "lexer.h"
 #include <string.h>
 
+int valid_utf8(const char *src, size_t size) {
+    const unsigned char *s=(const unsigned char *)src;
+    for (size_t i=0;i<size;) {
+        unsigned a=s[i++];
+        if (!a) return 0;
+        if (a<0x80) continue;
+        if (a<0xc2 || a>0xf4) return 0;
+        unsigned n=a<0xe0 ? 1 : a<0xf0 ? 2 : 3;
+        if (n>size-i) return 0;
+        unsigned b=s[i];
+        if ((a==0xe0 && b<0xa0) || (a==0xed && b>=0xa0) ||
+            (a==0xf0 && b<0x90) || (a==0xf4 && b>=0x90)) return 0;
+        while (n--) if ((s[i++]&0xc0)!=0x80) return 0;
+    }
+    return 1;
+}
+
 Lexer lexer(const char *src, size_t size) {
     if (size > SOURCE_LIMIT)
         return (Lexer){.line=1, .col=1, .error="File moti ho gayi! 64 KiB tak rakho."};
@@ -75,7 +92,11 @@ Token scan(Lexer *l) {
             }
         }
         if (!l->error) {
-            if (peek(l) == '"') take(l);
+            if (peek(l) == '"') {
+                take(l);
+                if (!valid_utf8(l->src+t.start,l->pos-t.start))
+                    l->error="Lafz ko UTF-8 mein save karo.";
+            }
             else l->error = "Lafz adhura hai! Aakhir mein \" lagao.";
         }
     } else {

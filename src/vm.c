@@ -14,6 +14,7 @@ typedef struct Object {
     Kind type;
     int marked;
     Value *items;
+    char text[];
 } Object;
 enum { HEAP_LIMIT=4*1024*1024, INITIAL_GC=65536 };
 typedef struct {
@@ -23,19 +24,33 @@ typedef struct {
     uint8_t tags[SLOTS];
 } Heap;
 
+// A literal lives in the compiled program. Only mark dynamically allocated text.
+static void mark_text(const char *s) {
+    if (s[-1]) ((char *)s)[-1]=2;
+}
+
 static void collect(Heap *h, unsigned sp) {
     for (unsigned i=0;i<sp;i++) {
-        if (array_type(h->tags[i])) h->stack[i].obj->marked=1;
+        if (h->tags[i]==LAFZ) mark_text(h->stack[i].s);
+        if (!array_type(h->tags[i])) continue;
+        Object *a=h->stack[i].obj;
+        if (!a->marked && a->type==ARRAY_TEXT)
+            for (unsigned j=0;j<a->length;j++) mark_text(a->items[j].s);
+        a->marked=1;
     }
     Object **link=&h->head;
     while (*link) {
         Object *o=*link;
+        if (o->type==LAFZ) {
+            o->marked=o->text[0]==2;
+            o->text[0]=1;
+        }
         if (o->marked) {
             o->marked=0;
             link=&o->next;
         } else {
             *link=o->next;
-            h->used-=sizeof *o+o->capacity*sizeof(Value);
+            h->used-=sizeof *o+(o->type==LAFZ ? o->length+2 : o->capacity*sizeof(Value));
             free(o->items);
             free(o);
         }
@@ -46,6 +61,140 @@ static void collect(Heap *h, unsigned sp) {
 static int room(Heap *h, unsigned sp, size_t extra) {
     if (h->used+extra>h->threshold || h->used+extra>HEAP_LIMIT) collect(h,sp);
     return extra<=HEAP_LIMIT-h->used;
+}
+
+static char *text_new(Heap *h, unsigned sp, unsigned length) {
+    size_t bytes=sizeof(Object)+length+2;
+    if (!room(h,sp,bytes)) return NULL;
+    Object *o=malloc(bytes);
+    if (!o) return NULL;
+    *o=(Object){.next=h->head,.type=LAFZ,.length=length};
+    h->head=o;
+    h->used+=bytes;
+    o->text[0]=1;
+    o->text[length+1]=0;
+    return o->text+1;
+}
+
+// Count Unicode code points. The lexer and input reader validate UTF-8 first.
+static unsigned characters(const char *s, unsigned bytes) {
+    unsigned count=0;
+    for (unsigned i=0;i<bytes;i++) count+=((unsigned char)s[i]&0xc0)!=0x80;
+    return count;
+}
+
+static int space(char c) { return c==' ' || (c>='\t' && c<='\r'); }
+
+// KMP keeps search and replace linear even for repeated prefixes.
+// For replacements, record non-overlapping byte positions before allocating.
+static int matches(const char *s, unsigned n, const char *key, unsigned m,
+                   uint16_t *positions, unsigned *count) {
+    *count=0;
+    if (m>n) return 1;
+    uint16_t *prefix=malloc(m*sizeof *prefix);
+    if (!prefix) return 0;
+    prefix[0]=0;
+    for (unsigned i=1,j=0;i<m;i++) {
+        while (j && key[i]!=key[j]) j=prefix[j-1];
+        if (key[i]==key[j]) j++;
+        prefix[i]=(uint16_t)j;
+    }
+    for (unsigned i=0,j=0;i<n;i++) {
+        while (j && s[i]!=key[j]) j=prefix[j-1];
+        if (s[i]==key[j]) j++;
+        if (j==m) {
+            positions[(*count)++]=(uint16_t)(i+1-m);
+            j=0;
+        }
+    }
+    free(prefix);
+    return 1;
+}
+
+static const char *text_op(Heap *h, unsigned sp, Ins in, Result *r, unsigned budget) {
+    unsigned base=sp-in.arg;
+    Value *v=h->stack+base;
+    Op op=(Op)in.op;
+    const char *s=v[0].s;
+    unsigned n=(unsigned)strlen(s);
+    unsigned m=in.arg>=2 && op!=SLICE_TEXT ? (unsigned)strlen(v[1].s) : 0;
+    unsigned k=op==REPLACE_TEXT ? (unsigned)strlen(v[2].s) : 0;
+    unsigned cost=(n+m+k)/16;
+    if (cost>budget-r->steps) return "Lafz pe limit aa gayi! Loop chhota karo.";
+    r->steps+=cost;
+    const char *memory="Memory kam hai! Chhote lafz rakho.";
+    const char *limit="Lafz bahut lamba hai! 64 KiB tak rakho.";
+    char *out;
+    if (op==LENGTH) {
+        v->i=(int32_t)characters(s,n);
+        h->tags[base]=GINTI;
+        return NULL;
+    }
+    if (op==FIND_TEXT || op==REPLACE_TEXT) {
+        if (!m) {
+            if (op==REPLACE_TEXT) return "Kya badlu? Doosra lafz khaali mat rakho.";
+            v->i=0;
+            h->tags[base]=GINTI;
+            return NULL;
+        }
+        unsigned count=0;
+        uint16_t *at=malloc((1+n/m)*sizeof *at);
+        if (!at || !matches(s,n,v[1].s,m,at,&count)) { free(at); return memory; }
+        if (op==FIND_TEXT) {
+            v->i=count ? (int32_t)characters(s,at[0]) : -1;
+            h->tags[base]=GINTI;
+            free(at);
+            return NULL;
+        }
+        if (!count) { free(at); return NULL; }
+        unsigned keep=n-count*m;
+        if (k>(SOURCE_LIMIT-keep)/count) { free(at); return limit; }
+        out=text_new(h,sp,keep+count*k);
+        if (!out) { free(at); return memory; }
+        unsigned from=0, pos=0;
+        for (unsigned i=0;i<count;i++) {
+            unsigned len=at[i]-from;
+            memcpy(out+pos,s+from,len);
+            memcpy(out+pos+len,v[2].s,k);
+            pos+=len+k;
+            from=at[i]+m;
+        }
+        memcpy(out+pos,s+from,n-from);
+        free(at);
+    } else if (op==JOIN_TEXT) {
+        if (n+m>SOURCE_LIMIT) return limit;
+        out=text_new(h,sp,n+m);
+        if (!out) return memory;
+        memcpy(out,s,n);
+        memcpy(out+n,v[1].s,m);
+    } else {
+        unsigned start=0, end=n;
+        if (op==SLICE_TEXT) {
+            int32_t lo=v[1].i, hi=v[2].i;
+            if (lo<0 || hi<lo || (unsigned)hi>characters(s,n))
+                return "Kaato mein 0 <= shuru <= ant <= lambai rakho.";
+            int32_t index=0;
+            for (unsigned i=0;i<=n;i++) {
+                if (((unsigned char)s[i]&0xc0)==0x80) continue;
+                if (index==lo) start=i;
+                if (index==hi) { end=i; break; }
+                index++;
+            }
+        } else if (op==TRIM_TEXT) {
+            while (start<end && space(s[start])) start++;
+            while (end>start && space(s[end-1])) end--;
+        }
+        out=text_new(h,sp,end-start);
+        if (!out) return memory;
+        for (unsigned i=start;i<end;i++) {
+            char ch=s[i];
+            if (op==UPPER_TEXT && ch>='a' && ch<='z') ch-='a'-'A';
+            if (op==LOWER_TEXT && ch>='A' && ch<='Z') ch+='a'-'A';
+            out[i-start]=ch;
+        }
+    }
+    v->s=out;
+    return NULL;
 }
 
 static Object *array_new(Heap *h, unsigned sp, Kind type, unsigned count) {
@@ -182,7 +331,16 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 }
                 break;
             }
+            case JOIN_TEXT: case SLICE_TEXT: case FIND_TEXT: case REPLACE_TEXT:
+            case UPPER_TEXT: case LOWER_TEXT: case TRIM_TEXT:
             case LENGTH:
+                if (in.type==LAFZ) {
+                    if (!arg || arg>sp-base) goto invalid;
+                    why=text_op(&heap,sp,in,r,budget);
+                    if (why) goto fail;
+                    sp=sp-arg+1;
+                    break;
+                }
                 if (sp==base) goto invalid;
                 stack[sp-1].i=(int32_t)stack[sp-1].obj->length;
                 heap.tags[sp-1]=GINTI;
@@ -313,7 +471,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             default: goto invalid;
         }
     }
-memory: why="Memory bhar gayi! Chhote dabbe rakho."; goto fail;
+memory: why="Memory bhar gayi! Chhote dabbe aur lafz rakho."; goto fail;
 invalid: why="Bytecode gadbad hai! Compiler ko report karo."; goto fail;
 stack_full: why="Stack bhar gaya! Variables ya calls kam karo."; goto fail;
 zero: why="Zero se divide? Doosra divisor lagao."; goto fail;

@@ -19,7 +19,7 @@ async function test() {
   });
   const grammar = await registry.loadGrammar('source.chinar');
   const scopes = text=>grammar.tokenizeLine(text,tm.INITIAL).tokens.map(t=>t.scopes.at(-1));
-  assert.equal(Object.keys(words).length,23);
+  assert.equal(Object.keys(words).length,30);
   for (const keyword of Object.keys(words)) assert.notEqual(scopes(keyword)[0],'source.chinar',keyword);
   assert.ok(scopes('bol("hi\\n") // hi').includes('constant.character.escape.chinar'));
   assert.ok(scopes('"// chai"').every(s=>s==='string.quoted.double.chinar'));
