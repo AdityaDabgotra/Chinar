@@ -50,8 +50,35 @@ function status(label, style = '') {
   $('state').textContent = label;
   $('state').className = style;
 }
+function receive(r) {
+  clearTimeout(timer);
+  if (r.prompt==null) { finish(r); return; }
+  out.className='';
+  out.textContent=r.output;
+  out.parentElement.scrollTop=out.parentElement.scrollHeight;
+  $('prompt').textContent=r.prompt || 'Input';
+  $('question').hidden=false;
+  $('answer').focus();
+  $('metrics').textContent='';
+  status('Waiting for input');
+}
+function send(data) {
+  timer = setTimeout(() => { stop(); finish({error:'5 second limit. Check your loop.'}); },5000);
+  worker.postMessage(data);
+}
+$('question').onsubmit=e=>{
+  e.preventDefault();
+  if (!busy || $('question').hidden) return;
+  const line=$('answer').value;
+  $('answer').value='';
+  $('question').hidden=true;
+  status('Running…');
+  send({line});
+};
 function finish(r) {
   clearTimeout(timer);
+  $('question').hidden=true;
+  $('answer').value='';
   busy = false;
   const icon = document.createElement('span');
   icon.textContent = '▶';
@@ -76,11 +103,10 @@ function run() {
   $('run').textContent = '■ Stop';
   if (!worker) {
     worker = new Worker('./worker.mjs', {type:'module'});
-    worker.onmessage = e => finish(e.data);
+    worker.onmessage = e => receive(e.data);
     worker.onerror = () => { stop(); finish({error:'Worker failed. Reload the page.'}); };
   }
-  timer = setTimeout(() => { stop(); finish({error:'5 second limit. Check your loop.'}); },5000);
-  worker.postMessage(source.value);
+  send(source.value);
 }
 function load(name, autorun = false) {
   if (busy) stop();

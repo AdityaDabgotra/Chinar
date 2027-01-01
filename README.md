@@ -12,6 +12,8 @@
 
 </div>
 
+**New in 0.2.0** · [Typed arrays](#arrays) · [String functions](#working-with-text) · [For loops](#loops) · [Interactive input](#user-input)
+
 Save your code in a **`.chn`** file. Chinar checks the types, compiles the program to bytecode and runs it on a virtual machine written in C. The browser playground and VS Code extension run the same engine through WebAssembly.
 
 ```text
@@ -30,12 +32,12 @@ bol("Namaste,", naam)
 
 ## VS Code
 
-[**Download Chinar for VS Code · 0.1.1 (.vsix)**](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1.vsix) · [Release notes and checksum](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.1)
+[**Download Chinar for VS Code · 0.2.0 (.vsix)**](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0.vsix) · [Release notes and checksum](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.2.0)
 
 The extension includes the Chinar compiler and bytecode VM. You can run programs offline inside desktop VS Code on Windows, macOS or Linux. The [CLI installer](#installation) is optional if you also want the `chinar` terminal command.
 
 1. Download the **VSIX** above. Open VS Code and select the **Extensions** view.
-2. Open the **…** menu, choose **Install from VSIX…**, and select `chinar-0.1.1.vsix`. Reload if prompted.
+2. Open the **…** menu, choose **Install from VSIX…**, and select `chinar-0.2.0.vsix`. Reload if prompted.
 3. Create `hello.chn`. Type `chai` and choose **First Chinar program** from suggestions. Use **Tab** to move between fields.
 4. Click **▶ Run Chinar File** in the editor title bar. Open **View → Output** and choose **Chinar** to see `Chai tayyar! 3 cups`.
 
@@ -46,7 +48,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 | Syntax highlighting | Open any `.chn` file. If it shows **Plain Text**, choose **Chinar** in the language picker. |
 | Autocomplete and hover | Type part of a keyword, local variable, parameter or function name. Trigger suggestions with **Ctrl+Space**. Hover for a type or definition. |
 | Live diagnostics | Try `maan ginti cups = na`. The first compiler error appears in **Problems**. Change `na` to `3` to clear it. Runtime errors appear when you click Run. |
-| Snippets | Try `chai`, `jodo`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `chakkar`, `ghoomo`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
+| Snippets | Try `chai`, `pucho`, `jodo`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `chakkar`, `ghoomo`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
 
 <details>
 <summary><strong>Install from a terminal, update or remove</strong></summary>
@@ -54,7 +56,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 With the VS Code command on your PATH, run this from the download folder.
 
 ```sh
-code --install-extension ./chinar-0.1.1.vsix
+code --install-extension ./chinar-0.2.0.vsix
 ```
 
 For updates, install a newer VSIX from [GitHub Releases](https://github.com/AdityaDabgotra/Chinar/releases). To remove the extension, find **Chinar** in Extensions and select **Uninstall**. Your programs and native CLI installation stay in place.
@@ -63,19 +65,19 @@ For updates, install a newer VSIX from [GitHub Releases](https://github.com/Adit
 
 ## Installation
 
-[**Download Chinar v0.1.1 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.1.1)
+[**Download Chinar v0.2.0 from GitHub Releases**](https://github.com/AdityaDabgotra/Chinar/releases/tag/v0.2.0)
 
 The downloads below contain the ready-to-run Chinar command and example programs. You don't need GCC, Git, Node.js or a source checkout to run `.chn` files. If you're browsing the release page, choose a package under **Assets**. The two **Source code** archives are for developers.
 
 | Platform | Installer | Portable download |
 | --- | --- | --- |
-| Windows x64 | [Windows Installer · MSI](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-windows-x64.msi) | [ZIP](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-windows-x64.zip) |
-| macOS 12+ · Apple silicon and Intel | [Universal · PKG](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-macos-universal.pkg) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-macos-universal.tar.gz) |
-| Linux x64 · `x86_64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-x64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-x64.tar.gz) |
-| Linux ARM64 · `aarch64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-arm64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/chinar-0.1.1-linux-arm64.tar.gz) |
+| Windows x64 | [Windows Installer · MSI](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-windows-x64.msi) | [ZIP](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-windows-x64.zip) |
+| macOS 12+ · Apple silicon and Intel | [Universal · PKG](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-macos-universal.pkg) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-macos-universal.tar.gz) |
+| Linux x64 · `x86_64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-linux-x64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-linux-x64.tar.gz) |
+| Linux ARM64 · `aarch64` | [Debian / Ubuntu · DEB](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-linux-arm64.deb) | [TAR.GZ](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/chinar-0.2.0-linux-arm64.tar.gz) |
 
 > [!NOTE]
-> The Windows and macOS installers have no publisher signature. The macOS package is also unnotarized. Your operating system may warn or block installation. Check the download against [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/SHA256SUMS) and follow your device's software policies.
+> The Windows and macOS installers have no publisher signature. The macOS package is also unnotarized. Your operating system may warn or block installation. Check the download against [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/SHA256SUMS) and follow your device's software policies.
 
 ### Windows
 
@@ -107,8 +109,8 @@ Run `uname -m` to identify your CPU. Choose **x64** for `x86_64` or **ARM64** fo
 
 | Your system | Command |
 | --- | --- |
-| x64 | `sudo apt install ./chinar-0.1.1-linux-x64.deb` |
-| ARM64 | `sudo apt install ./chinar-0.1.1-linux-arm64.deb` |
+| x64 | `sudo apt install ./chinar-0.2.0-linux-x64.deb` |
+| ARM64 | `sudo apt install ./chinar-0.2.0-linux-arm64.deb` |
 
 Then try the installed command.
 
@@ -125,7 +127,7 @@ On Linux or macOS, download the matching **TAR.GZ**. Open a terminal in the down
 
 ```sh
 mkdir -p chinar-portable
-tar -xzf chinar-0.1.1-linux-x64.tar.gz -C chinar-portable
+tar -xzf chinar-0.2.0-linux-x64.tar.gz -C chinar-portable
 cd chinar-portable
 ./chinar --version
 ./chinar examples/chai.chn
@@ -143,7 +145,7 @@ Add the `export PATH` line to `~/.zshrc` for Zsh or `~/.bashrc` for Bash to keep
 
 ### Check your installation
 
-`chinar --version` should print **`Chinar 0.1.1`**. The included [chai example](examples/chai.chn) should print the following bill.
+`chinar --version` should print **`Chinar 0.2.0`**. The included [chai example](examples/chai.chn) should print the following bill.
 
 ```text
 Chai tayyar!
@@ -156,13 +158,13 @@ Try `chinar --help` for command options. Use `chinar --stats hello.chn` to see b
 <details>
 <summary><strong>Check the SHA-256 of a download</strong></summary>
 
-Open [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.1.1/SHA256SUMS). Run the command for your system in the download folder, substituting the exact filename. Compare the full hash with the entry for that file. If it differs, discard the download.
+Open [SHA256SUMS](https://github.com/AdityaDabgotra/Chinar/releases/download/v0.2.0/SHA256SUMS). Run the command for your system in the download folder, substituting the exact filename. Compare the full hash with the entry for that file. If it differs, discard the download.
 
 | System | Command |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash .\chinar-0.1.1-windows-x64.msi -Algorithm SHA256` |
-| macOS | `shasum -a 256 chinar-0.1.1-macos-universal.pkg` |
-| Linux | `sha256sum chinar-0.1.1-linux-x64.deb` |
+| Windows PowerShell | `Get-FileHash .\chinar-0.2.0-windows-x64.msi -Algorithm SHA256` |
+| macOS | `shasum -a 256 chinar-0.2.0-macos-universal.pkg` |
+| Linux | `sha256sum chinar-0.2.0-linux-x64.deb` |
 
 </details>
 
@@ -213,7 +215,7 @@ Change `bill(3, 15)` to `bill(4, 15)`, save and run again. The bill should be **
 
 ## Syntax guide
 
-[Types](#types-and-variables) · [Arrays](#arrays) · [Strings](#strings-and-output) · [Operators](#operators) · [Decisions](#decisions) · [Loops](#loops) · [Functions](#functions) · [Scope](#scope) · [Keywords](#keyword-cheat-sheet)
+[Types](#types-and-variables) · [Arrays](#arrays) · [Strings](#strings-and-output) · [Input](#user-input) · [Operators](#operators) · [Decisions](#decisions) · [Loops](#loops) · [Functions](#functions) · [Scope](#scope) · [Keywords](#keyword-cheat-sheet)
 
 Each code block in this guide can run on its own. Comments beginning with `//` show the expected results.
 
@@ -307,6 +309,31 @@ maan lafz naam = saaf("  Chinar  ")
 bol(chillao(jodo("Namaste, ", naam)))  // NAMASTE, CHINAR
 bol(naam)                             // Chinar
 ```
+
+### User input
+
+`pucho` displays a question and waits for one line. The declared type tells Chinar how to read the answer.
+
+```text
+maan lafz naam = pucho("Naam?")
+maan ginti umar = pucho("Umar?")
+maan dashamlav price = pucho("Kitne rupees?")
+maan pakka ready = pucho("Tayyar? haan ya na")
+agar (ready) { bol(chillao(saaf(naam)), umar, price) }
+```
+
+| Type | Accepted input |
+| --- | --- |
+| `lafz` | One UTF-8 line, including spaces or an empty answer |
+| `ginti` | A signed 32-bit integer such as `-5` |
+| `dashamlav` | A decimal such as `12.5` or `12`. Exponents are unsupported. |
+| `pakka` | Exactly `haan` or `na` after trimming spaces |
+
+The CLI reads standard input, including piped lines. In the playground, answer under **Output** and press **Enter** or **Send**. In VS Code, run the file and answer in the **Chinar · Program input** box. Use **Stop** in the playground or **Esc** in VS Code to cancel. Prompts come from the running program. Avoid entering secrets.
+
+Each prompt and answer has a 4,096-byte limit. Numeric text is limited to 127 characters after trimming. Invalid answers and end of input stop the program at the `pucho` call. A direct assignment, function argument or return also supplies a target type. Without one, `pucho` returns text. To do arithmetic, first read into a typed variable.
+
+Try [pucho.chn](examples/pucho.chn) for a two-player scoreboard that combines arrays, string functions, both for loops and input.
 
 ### Operators
 
@@ -436,7 +463,7 @@ Declaring the same name twice in one scope is an error. Function parameters shar
 
 ### Keyword cheat sheet
 
-Use lowercase for these names. The keywords are reserved, including `dabba`, `chakkar`, `ghoomo`, `se` and `tak`. The array and string helper functions are built-ins. A user-defined function with the same name takes precedence.
+Use lowercase for these names. The keywords are reserved, including `dabba`, `chakkar`, `ghoomo`, `se` and `tak`. The input, array and string helper functions are built-ins. A user-defined function with the same name takes precedence.
 
 | Purpose | Chinar | Meaning, in order |
 | --- | --- | --- |
@@ -444,6 +471,7 @@ Use lowercase for these names. The keywords are reserved, including `dabba`, `ch
 | Truth | `haan` · `na` · `aur` · `ya` · `nahi` | True · false · and · or · not |
 | Decisions | `agar` · `warna` | If · else |
 | Strings | `jodo` · `kaato` · `dhundo` · `badlo` · `chillao` · `fusfusao` · `saaf` | [String functions](#working-with-text) |
+| Input | `pucho` | Read one line using the target type |
 | Arrays | `dabba` · `lambai` · `daalo` · `nikaalo` | Array · length · append · pop |
 | For loops | `chakkar` · `ghoomo` · `se` · `tak` | C-style loop · range · from · until |
 | Loops | `jabtak` · `bas` · `agla` | While · break · continue |
@@ -460,6 +488,7 @@ Use lowercase for these names. The keywords are reserved, including `dabba`, `ch
 | [dabba.chn](examples/dabba.chn) | Update marks, append a bonus and pop it off again. |
 | [lafz.chn](examples/lafz.chn) | Trim, join, change case, slice, search and replace text. |
 | [loops.chn](examples/loops.chn) | Try both for loops and skip a score with `agla`. |
+| [pucho.chn](examples/pucho.chn) | Enter two names and scores to try all four features together. |
 | [types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
 
 ## Browser playground
@@ -685,9 +714,9 @@ The VSIX appears in `vscode/`. The [extension tests](vscode/test) check TextMate
 | Functions and calls | 128 function definitions and 256 active calls |
 | Variables and stack | 256 simultaneous locals per frame, including parameters, and 4,096 operand slots |
 | Managed heap | 4 MiB per run, with automatic collection of unused objects |
-| Browser | 16 MiB WebAssembly linear memory and a 5-second worker timeout |
+| Browser | 16 MiB WebAssembly linear memory and a 5-second worker timeout per execution segment, paused while waiting for input |
 
-User-defined types, modules, interactive input, file I/O and external calls are outside this version. The native CLI has resource limits but provides no system sandbox. Isolate untrusted programs.
+User-defined types, modules, file I/O and external calls are outside this version. The native CLI has resource limits but provides no system sandbox. Isolate untrusted programs.
 
 ### Build and test
 

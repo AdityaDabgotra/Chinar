@@ -34,6 +34,7 @@ const words = {
   nahi: ['Operator', 'Logical NOT. Inverts a pakka value.'],
   jugaad: ['Keyword', 'Define a top-level function with typed parameters.'],
   wapas: ['Keyword', 'Return from the current function.'],
+  pucho: ['Function', 'pucho("Question?") reads one line using the expected type. Defaults to lafz.'],
   bol: ['Function', 'Print values separated by spaces, then a newline.']
 };
 

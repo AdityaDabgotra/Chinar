@@ -125,6 +125,14 @@ static int named(Compiler *c, Node *n, const char *name) {
 }
 
 static Kind builtin(Compiler *c, Node *n) {
+    if (named(c,n,"pucho")) {
+        Kind k=n->type ? n->type : LAFZ;
+        if (k<GINTI || k>LAFZ) error(c,n,"Pucho ko ek scalar type do, dabba nahi.");
+        if (!n->a || n->a->next || expression(c,n->a)!=LAFZ)
+            error(c,n,"Ek sawaal lafz mein do! pucho(\"Naam?\")");
+        emit(c,n,ASK,k,0);
+        return k;
+    }
     static const struct { const char *name; Op op; unsigned arity; } text[]={
         {"jodo",JOIN_TEXT,2}, {"kaato",SLICE_TEXT,3}, {"dhundo",FIND_TEXT,2},
         {"badlo",REPLACE_TEXT,3}, {"chillao",UPPER_TEXT,1}, {"fusfusao",LOWER_TEXT,1},
