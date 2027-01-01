@@ -281,17 +281,101 @@ static int compare(Op op, Kind kind, Value a, Value b) {
     }
 }
 
-void execute(const Program *p, const char *src, unsigned budget, Result *r) {
+struct Machine {
+    const Program *p;
+    const char *src;
+    Result *result;
+    unsigned budget, pc, sp, base, depth;
+    int done;
+    Value stack[SLOTS];
+    Frame frames[CALLS];
+    Heap heap;
+};
+
+Machine *start_vm(const Program *p, const char *src, unsigned budget, Result *r) {
     r->length=r->steps=r->peak=0;
     r->text[0]=0;
     r->error=p->error;
-    if (r->error.message) return;
-    Value stack[SLOTS];
-    Heap heap={.stack=stack,.threshold=INITIAL_GC};
-    Frame frames[CALLS];
-    unsigned pc=0, sp=0, base=0, depth=0;
+    if (r->error.message) return NULL;
+    Machine *m=calloc(1,sizeof *m);
+    if (!m) { r->error=(Error){position(src,0),"Memory kam hai! Phir koshish karo."}; return NULL; }
+    m->p=p;
+    m->src=src;
+    m->budget=budget;
+    m->result=r;
+    m->heap.stack=m->stack;
+    m->heap.threshold=INITIAL_GC;
+    return m;
+}
+
+void close_vm(Machine *m) {
+    if (!m) return;
+    collect(&m->heap,0);
+    free(m);
+}
+
+// Input is data only. Validate decimal syntax before conversion to reject
+// partial parses, embedded NULs, exponents, hex numbers, infinities and NaNs.
+static const char *read_value(Machine *m, Kind k, const char *line, size_t size) {
+    if (!line) return "Jawab nahi mila! Pucho ko ek line do.";
+    if (size>INPUT_LIMIT) return "Jawab lamba hai! 4096 bytes tak rakho.";
+    if (!valid_utf8(line,size) || memchr(line,'\r',size) || memchr(line,'\n',size))
+        return "Ek saaf UTF-8 line do.";
+    Value *v=m->stack+m->sp-1;
+    if (k==LAFZ) {
+        char *s=text_new(&m->heap,m->sp,(unsigned)size);
+        if (!s) return "Memory kam hai! Jawab chhota karo.";
+        memcpy(s,line,size);
+        v->s=s;
+        return NULL;
+    }
+    while (size && space(*line)) { line++; size--; }
+    while (size && space(line[size-1])) size--;
+    if (k==PAKKA) {
+        if (size==4 && !memcmp(line,"haan",4)) v->i=1;
+        else if (size==2 && !memcmp(line,"na",2)) v->i=0;
+        else return "Faisla karo! haan ya na likho.";
+        return NULL;
+    }
+    const char *bad=k==GINTI ? "Ginti chahiye! 42 jaisa poora number do." :
+                              "Dashamlav chahiye! 12.5 jaisa number do.";
+    if (!size || size>=128) return bad;
+    char buf[128];
+    memcpy(buf,line,size);
+    buf[size]=0;
+    unsigned i=buf[0]=='+' || buf[0]=='-';
+    int dot=0;
+    if (i==size || buf[i]=='.') return bad;
+    for (;i<size;i++) {
+        if (buf[i]=='.' && k==DASHAMLAV && !dot && i+1<size) dot=1;
+        else if (buf[i]<'0' || buf[i]>'9') return bad;
+    }
+    double x=strtod(buf,NULL);
+    if (!isfinite(x)) return bad;
+    if (k==GINTI) {
+        if (x<INT32_MIN || x>INT32_MAX) return bad;
+        v->i=(int32_t)x;
+    } else v->f=x;
+    return NULL;
+}
+
+const char *advance_vm(Machine *m, const char *line, size_t size) {
+    if (!m || m->done) return NULL;
+    const Program *p=m->p;
+    const char *src=m->src;
+    Result *r=m->result;
+    Heap *heap=&m->heap;
+    Value *stack=m->stack;
+    Frame *frames=m->frames;
+    unsigned pc=m->pc, sp=m->sp, base=m->base, depth=m->depth, budget=m->budget;
     const char *why;
     Ins in={0};
+    if (pc) {
+        in=p->code[pc-1];
+        why=read_value(m,in.type,line,size);
+        if (why) goto fail;
+        heap->tags[sp-1]=in.type;
+    }
     // The compiler fixes the operand types. All values occupy one slot.
     while (pc<p->count) {
         in=p->code[pc++];
@@ -303,13 +387,24 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
         unsigned arg=in.arg;
         Value a,b;
         switch ((Op)in.op) {
+            case ASK:
+                if (sp==base) goto invalid;
+                if (strlen(stack[sp-1].s)>INPUT_LIMIT) {
+                    why="Sawaal lamba hai! 4096 bytes tak rakho.";
+                    goto fail;
+                }
+                m->pc=pc;
+                m->sp=sp;
+                m->base=base;
+                m->depth=depth;
+                return stack[sp-1].s;
             case NEW_ARRAY: {
                 if (arg>sp-base) goto invalid;
                 if (!arg && sp==SLOTS) goto stack_full;
-                Object *o=array_new(&heap,sp,in.type,arg);
+                Object *o=array_new(heap,sp,in.type,arg);
                 if (!o) goto memory;
                 sp-=arg;
-                heap.tags[sp]=in.type;
+                heap->tags[sp]=in.type;
                 stack[sp++].obj=o;
                 if (sp>r->peak) r->peak=sp;
                 break;
@@ -326,7 +421,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 }
                 if (in.op==SAVE_AT) o->items[index]=stack[sp+2];
                 else {
-                    heap.tags[sp]=in.type;
+                    heap->tags[sp]=in.type;
                     stack[sp++]=o->items[index];
                 }
                 break;
@@ -336,18 +431,18 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case LENGTH:
                 if (in.type==LAFZ) {
                     if (!arg || arg>sp-base) goto invalid;
-                    why=text_op(&heap,sp,in,r,budget);
+                    why=text_op(heap,sp,in,r,budget);
                     if (why) goto fail;
                     sp=sp-arg+1;
                     break;
                 }
                 if (sp==base) goto invalid;
                 stack[sp-1].i=(int32_t)stack[sp-1].obj->length;
-                heap.tags[sp-1]=GINTI;
+                heap->tags[sp-1]=GINTI;
                 break;
             case PUSH_ITEM:
                 if (sp-base<2) goto invalid;
-                if (!push_item(&heap,sp,stack[sp-2].obj,stack[sp-1])) goto memory;
+                if (!push_item(heap,sp,stack[sp-2].obj,stack[sp-1])) goto memory;
                 sp-=2;
                 break;
             case POP_ITEM: {
@@ -355,7 +450,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 Object *o=stack[sp-1].obj;
                 if (!o->length) { why="Dabba khaali hai! Pehle daalo se value rakho."; goto fail; }
                 stack[sp-1]=o->items[--o->length];
-                heap.tags[sp-1]=(uint8_t)element(in.type);
+                heap->tags[sp-1]=(uint8_t)element(in.type);
                 break;
             }
             case INCREMENT: case DECREMENT: {
@@ -370,7 +465,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 if (in.slot>=sp-base || arg>=p->values) goto invalid;
                 if (sp==SLOTS) goto stack_full;
                 int32_t x=stack[base+in.slot].i, y=p->constants[arg].i;
-                heap.tags[sp]=PAKKA;
+                heap->tags[sp]=PAKKA;
                 stack[sp++].i=in.op==LOCAL_LT ? x<y : in.op==LOCAL_LE ? x<=y :
                               in.op==LOCAL_GT ? x>y : x>=y;
                 if (sp>r->peak) r->peak=sp;
@@ -379,7 +474,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case CONST_VAL: case GET:
                 if (sp==SLOTS) goto stack_full;
                 if (in.op==GET && arg>=sp-base) goto invalid;
-                heap.tags[sp]=in.type;
+                heap->tags[sp]=in.type;
                 stack[sp]=in.op==GET ? stack[base+arg] : p->constants[arg];
                 if (++sp>r->peak) r->peak=sp;
                 break;
@@ -404,7 +499,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case EQUAL: case UNEQUAL: case LESS: case LESS_EQ: case GREATER: case GREATER_EQ:
                 if (sp-base<2) goto invalid;
                 b=stack[--sp];
-                heap.tags[sp-1]=PAKKA;
+                heap->tags[sp-1]=PAKKA;
                 stack[sp-1].i=compare((Op)in.op,(Kind)in.type,stack[sp-1],b);
                 break;
             case ADD: case SUB: case MUL: case DIVIDE: case REM:
@@ -453,7 +548,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 if (!depth) goto invalid;
                 if (in.type!=KHAALI) {
                     if (sp==base) goto invalid;
-                    heap.tags[base]=in.type;
+                    heap->tags[base]=in.type;
                     stack[base]=stack[sp-1];
                     sp=base+1;
                 } else sp=base;
@@ -467,7 +562,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case NEWLINE:
                 if (!append(r,"\n")) goto full;
                 break;
-            case HALT: collect(&heap,0); return;
+            case HALT: m->done=1; return NULL;
             default: goto invalid;
         }
     }
@@ -478,6 +573,13 @@ zero: why="Zero se divide? Doosra divisor lagao."; goto fail;
 overflow: why="Number range se bahar! Chhoti value lagao."; goto fail;
 full: why="Bahut bol liya! Output 64 KiB tak rakho.";
 fail:
-    collect(&heap,0);
+    m->done=1;
     r->error=(Error){position(src,in.offset),why};
+    return NULL;
+}
+
+void execute(const Program *p, const char *src, unsigned budget, Result *r) {
+    Machine *m=start_vm(p,src,budget,r);
+    if (advance_vm(m,NULL,0)) advance_vm(m,NULL,0);
+    close_vm(m);
 }

@@ -22,9 +22,19 @@ for (const name of ['README.md','serve.mjs','src/vm.c']) {
 assert.equal((await fetch(base, {method:'POST'})).status, 404);
 const response = await fetch(base + 'chinar.wasm');
 assert.equal(response.headers.get('content-type'), 'application/wasm');
+const interactive=await fetch(base+'examples/pucho.chn');
+assert.equal(interactive.status,200);
+assert.match(markup,/id="question" hidden/);
 const run = await engine(await response.arrayBuffer());
 for (const [name, expected] of Object.entries(examples)) {
   const file = await fetch(base + 'examples/' + name + '.chn');
   assert.equal(run(await file.text()).output, expected);
 }
+let result=run(await interactive.text());
+for (const line of [' Ada ','Jay','4','7']) {
+  assert.ok(result.prompt);
+  result=run.answer(line);
+}
+assert.equal(result.output,'ADA 4\nJAY 7\n');
+assert.equal(result.error,'');
 console.log('playground passed');

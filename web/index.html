@@ -31,6 +31,7 @@
 <option>dabba.chn</option>
 <option>lafz.chn</option>
 <option>loops.chn</option>
+<option>pucho.chn</option>
 </select><svg><use href="#down"/></svg></label>
 <div class="actions">
 <button id="open" title="Open .chn file" aria-label="Open file"><svg><use href="#upload"/></svg></button>
@@ -50,6 +51,11 @@
 <button id="clear" title="Clear output" aria-label="Clear output"><svg><use href="#trash"/></svg></button>
 </div>
 <div class="paper"><pre id="out" aria-live="polite"></pre></div>
+<form id="question" hidden autocomplete="off">
+<label id="prompt" for="answer"></label>
+<div><input type="text" id="answer" maxlength="4096" spellcheck="false" aria-label="Chinar input" aria-describedby="prompt" placeholder="Type your answer">
+<button type="submit">Send ↵</button></div>
+</form>
 <footer><span id="state" role="status">Loading</span><span id="metrics"></span></footer>
 </section>
 </main>
@@ -92,6 +98,11 @@ ghoomo (ginti i = 0 se 3 tak) {
     bol(i)
 }</pre>
 <p>Ranges stop before the end. Use <code>agla</code> to advance or <code>bas</code> to exit.</p>
+<h3>Input</h3>
+<pre>maan lafz naam = pucho("Naam?")
+maan ginti umar = pucho("Umar?")
+bol(naam, umar)</pre>
+<p>Type a line under Output and press Enter. Use <code>haan</code> or <code>na</code> for a <code>pakka</code> answer. Stop cancels the run.</p>
 <h3>Functions</h3>
 <pre>jugaad ginti square(ginti x) {
     wapas x * x

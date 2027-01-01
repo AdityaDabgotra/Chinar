@@ -1,6 +1,6 @@
 import { engine } from './engine.mjs';
 
-let execute;
+let execute, elapsed;
 self.onmessage = async ({data}) => {
   try {
     if (!execute) {
@@ -9,8 +9,10 @@ self.onmessage = async ({data}) => {
       execute = await engine(await response.arrayBuffer());
     }
     const start = performance.now();
-    const result = execute(data);
-    self.postMessage({ ...result, ms: performance.now() - start });
+    if (typeof data==='string') elapsed=0;
+    const result = typeof data==='string' ? execute(data) : execute.answer(data.line);
+    elapsed+=performance.now()-start;
+    self.postMessage({ ...result, ms: elapsed });
   } catch (err) {
     execute = undefined;
     self.postMessage({ error: err.message });

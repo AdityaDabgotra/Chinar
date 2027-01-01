@@ -20,19 +20,36 @@ export async function engine(binary) {
   const { exports: vm } = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi });
   memory = vm.memory;
   vm._initialize();
-  return (source, { checkOnly = false } = {}) => {
-    if (typeof source !== 'string' || source.length > limit) throw new Error('64 KiB limit');
-    const data = encoder.encode(source);
-    if (data.length > limit) throw new Error('64 KiB limit');
-    new Uint8Array(vm.memory.buffer, vm.input(), data.length).set(data);
-    const length = checkOnly ? vm.check(data.length) : vm.run(data.length);
+  function read(length,checkOnly=false) {
     // Reacquire the buffer in case malloc grew linear memory.
-    const mem = vm.memory.buffer;
-    const message = new Uint8Array(mem, vm.diagnostic(), 512);
+    const mem=vm.memory.buffer;
+    function text(ptr,max) {
+      const bytes=new Uint8Array(mem,ptr,Math.min(max,mem.byteLength-ptr));
+      const end=bytes.indexOf(0);
+      if (end<0) throw new Error('Missing text terminator');
+      return decoder.decode(bytes.subarray(0,end));
+    }
     return {
-      output: decoder.decode(new Uint8Array(mem, vm.output(), length)),
-      error: decoder.decode(message.subarray(0, message.indexOf(0))),
+      output: decoder.decode(new Uint8Array(mem,vm.output(),length)),
+      error: text(vm.diagnostic(),512),
+      prompt: !checkOnly && vm.prompt() ? text(vm.prompt(),4097) : null,
       steps: vm.steps(), peak: vm.peak(), bytes: vm.bytecode()
     };
+  }
+  function execute(source, {checkOnly=false}={}) {
+    if (typeof source!=='string' || source.length>limit) throw new Error('64 KiB limit');
+    const data=encoder.encode(source);
+    if (data.length>limit) throw new Error('64 KiB limit');
+    new Uint8Array(vm.memory.buffer,vm.input(),data.length).set(data);
+    return read(checkOnly ? vm.check(data.length) : vm.run(data.length),checkOnly);
+  }
+  execute.answer=line=>{
+    if (!vm.prompt()) throw new Error('No pending Chinar input');
+    if (typeof line!=='string') throw new Error('Expected a line of input');
+    const data=line.length>4096 ? null : encoder.encode(line);
+    if (data && data.length<=4096) new Uint8Array(vm.memory.buffer,vm.input(),data.length).set(data);
+    return read(vm.answer(data?.length ?? 4097));
   };
+  execute.cancel=()=>vm.cancel();
+  return execute;
 }

@@ -19,6 +19,18 @@ bol("Chai tayyar!", cups, "cups")
 
 Use **Ctrl+Alt+R** on Windows and Linux or **Cmd+Option+R** on macOS. You can also run **Chinar: Run Chinar File** from the Command Palette.
 
+## Interactive programs
+
+The 0.2.0 runtime supports typed arrays, text tools, both for loops and interactive input. Run the example below and enter a number in the **Chinar · Program input** box. Press **Esc** to cancel. Prompts are written by the program, so avoid entering secrets. Editing alone never prompts.
+
+```text
+maan ginti count = pucho("Kitni baar?")
+maan dabba lafz names = ["Chinar", "Kashmir"]
+ghoomo (ginti i = 0 se count tak) {
+    bol(chillao(names[i % lambai(names)]))
+}
+```
+
 ## Editor features
 
 - Syntax colors, paired brackets, indentation and line comments.
@@ -29,7 +41,9 @@ Use **Ctrl+Alt+R** on Windows and Linux or **Cmd+Option+R** on macOS. You can al
 | Snippet | Inserts |
 | --- | --- |
 | `chai`, `bol` | First program or print statement |
-| `maan` | Typed variable |
+| `maan`, `dabba` | Typed variable or array |
+| `chakkar`, `ghoomo` | C-style for loop or exclusive range |
+| `jodo`, `pucho` | Join strings or ask a question |
 | `agar`, `agarwarna` | Conditional or conditional with an alternative |
 | `jabtak`, `gin` | While loop or counting loop |
 | `jugaad`, `khaali`, `wapas` | Typed function, void function or return |

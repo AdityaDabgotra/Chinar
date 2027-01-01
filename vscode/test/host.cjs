@@ -60,6 +60,11 @@ exports.run=async()=>{
     assert.match(doc.getText(), /maan ginti cups = 3/);
     assert.equal((await run()).output,'Chai tayyar! 3 cups\n');
     report('Installed snippet and execution passed');
+    await replace('maan dabba lafz a=["yes"]; ghoomo(ginti i=0 se lambai(a) tak){bol(chillao(a[i]))}');
+    assert.equal((await run()).output,'YES\n');
+    await replace('maan ginti age=pucho("Age?")');
+    await until(()=>problems().length===0,'compile-only pucho');
+    report('Arrays, text, range loops and input diagnostics passed');
     await vscode.commands.executeCommand('workbench.action.files.revert');
     await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
     report('CHINAR HOST PASS');

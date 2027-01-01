@@ -19,7 +19,7 @@ async function test() {
   });
   const grammar = await registry.loadGrammar('source.chinar');
   const scopes = text=>grammar.tokenizeLine(text,tm.INITIAL).tokens.map(t=>t.scopes.at(-1));
-  assert.equal(Object.keys(words).length,34);
+  assert.equal(Object.keys(words).length,35);
   for (const keyword of Object.keys(words)) assert.notEqual(scopes(keyword)[0],'source.chinar',keyword);
   assert.ok(scopes('bol("hi\\n") // hi').includes('constant.character.escape.chinar'));
   assert.ok(scopes('"// chai"').every(s=>s==='string.quoted.double.chinar'));
@@ -59,6 +59,18 @@ async function test() {
     assert.match((await runtime.request('bol(1/0)',false)).error,/Zero/);
     assert.match((await runtime.request('maan ginti x=na',true)).error,/Type/);
     assert.match((await runtime.request('🍁'.repeat(16385),true)).error,/64 KiB/);
+    const board=fs.readFileSync(join(__dirname,'../../examples/pucho.chn'),'utf8');
+    const answers=['  Ravi','Neha','12','22'];
+    const questions=[];
+    const game=await runtime.request(board,false,async prompt=>{
+      questions.push(prompt);
+      assert.equal((await runtime.request('bol(1)',true)).steps,0);
+      return answers.shift();
+    });
+    assert.deepEqual(questions,['Khiladi ka naam?','Khiladi ka naam?','RAVI ka score?','NEHA ka score?']);
+    assert.equal(game.output,'RAVI 12\nNEHA 22\n');
+    assert.match((await runtime.request(board,false,async()=>undefined)).error,/cancelled/);
+    assert.equal((await runtime.request('bol(42)',false)).output,'42\n');
     for (const [key,snippet] of Object.entries(require('../snippets/chinar.json'))) {
       const vars={};
       let sample=[].concat(snippet.body).join('\n');
@@ -68,7 +80,7 @@ async function test() {
           .replace(/\$(\d+)/g,(_,k)=>vars[k] || '');
       }
       if (snippet.prefix==='wapas') sample='jugaad ginti demo(){'+sample+'}';
-      assert.equal((await runtime.request(sample,false)).error,'',key);
+      assert.equal((await runtime.request(sample,false,async ()=>"Test")).error,'',key);
     }
   } finally {runtime.dispose();}
   console.log('TextMate, completions, UTF-8 positions, all snippets and worker tests passed');

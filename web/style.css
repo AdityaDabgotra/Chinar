@@ -39,6 +39,12 @@ h1{font-size:17px;gap:9px;font-weight:650;margin-right:auto}
 .output button{color:#736d63}
 .paper{overflow:auto;background:radial-gradient(#b7a07824 .9px,transparent 1px) 0 0 / 17px 17px}
 .paper pre{margin:24px 28px;white-space:pre-wrap;overflow-wrap:anywhere;font:clamp(16px,1.26vw,20px)/1.7 var(--mono);color:#332c25}
+#question{padding:16px 22px 18px;border-top:1px solid var(--line);background:#fff8ed}
+#prompt{display:block;max-height:6em;overflow:auto;overflow-wrap:anywhere;font-weight:600;white-space:pre-wrap}
+#question div{display:flex;gap:10px;margin-top:10px}
+#answer{min-width:0;flex:1;padding:10px 12px;font:16px var(--mono);background:white;border:1px solid #bcb3a6;border-radius:7px}
+#answer:focus{outline:2px solid #ca5828;outline-offset:1px}
+#question button{background:#ff8955;color:#291f17;padding:8px 15px}
 .paper pre.bad{color:#af3c1b}
 footer,.bottom{justify-content:space-between;font-size:13px}
 footer{padding:0 22px;height:49px;border-top:1px solid var(--line);gap:8px;color:#756d60;flex-shrink:0}

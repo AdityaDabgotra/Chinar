@@ -6,9 +6,28 @@ class Runtime {
   constructor() {
     this.pending = new Map();
     this.nextId = 0;
+    this.runId = 0;
   }
 
-  request(source, checkOnly) {
+  async request(source, checkOnly, ask) {
+    const run=checkOnly ? 0 : ++this.runId;
+    let result=await this.send(source,checkOnly);
+    while (result.prompt!=null) {
+      if (run!==this.runId) throw new Error('Run superseded');
+      let line;
+      try {
+        line=await ask?.(result.prompt,result.output);
+      } finally {
+        if (line===undefined && run===this.runId) this.worker?.postMessage({cancel:true});
+      }
+      if (run!==this.runId) throw new Error('Run superseded');
+      if (line===undefined) return {...result,prompt:null,error:'Input cancelled.'};
+      result=await this.send('',false,line);
+    }
+    return result;
+  }
+
+  send(source, checkOnly, line) {
     if (source.length > 65536 || Buffer.byteLength(source)>65536) {
       return Promise.resolve({error:'1:1: Chinar source exceeds the 64 KiB limit.',output:''});
     }
@@ -32,11 +51,12 @@ class Runtime {
       const id=++this.nextId;
       const timer=setTimeout(()=>this.dispose(new Error('Chinar timed out after 5 seconds.')),5000);
       this.pending.set(id,{resolve,reject,timer});
-      this.worker.postMessage({id,source,checkOnly});
+      this.worker.postMessage({id,source,checkOnly,line});
     });
   }
 
   dispose(error = new Error('Chinar extension closed.')) {
+    this.runId++;
     const worker=this.worker;
     this.worker=undefined;
     if (worker) void worker.terminate();

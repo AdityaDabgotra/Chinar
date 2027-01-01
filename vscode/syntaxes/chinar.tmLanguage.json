@@ -43,7 +43,7 @@
     },
     {
       "name": "support.function.builtin.chinar",
-      "match": "\\b(?:bol|daalo|nikaalo|lambai|jodo|kaato|dhundo|badlo|chillao|fusfusao|saaf)\\b"
+      "match": "\\b(?:bol|pucho|daalo|nikaalo|lambai|jodo|kaato|dhundo|badlo|chillao|fusfusao|saaf)\\b"
     },
     {
       "name": "entity.name.function.chinar",

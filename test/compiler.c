@@ -21,6 +21,7 @@ int main(void) {
         free_program(&p);
     }
     const char *bad[]={
+        "pucho(42)", "pucho()", "pucho(\"?\",1)", "maan dabba lafz a=pucho(\"?\")",
         "maan dabba ginti a=[1,na]", "maan dabba ginti a=[1]; a[0]=na", "daalo([2],na)",
         "kaato(\"a\",0,na)", "badlo(\"hi\",0,\"b\")", "saaf()", "jodo(1,2)", "chillao(\"a\",1)",
         "bol(\"\xc0\x80\")", "bol(\"\xed\xa0\x80\")", "bol(\"\xf4\x90\x80\x80\")", "bol([])", "bol([1][na])", "nikaalo()", "lambai(1)", "bol([[1]])",

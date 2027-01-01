@@ -73,5 +73,23 @@ int main(void) {
     assert(r.peak<8);
     check("ghoomo(ginti i=2147483646 se 2147483647 tak){bol(i)}","2147483646\n");
     check("chakkar(;;){}",NULL);
+    const char *input="maan dabba lafz a=[]; ghoomo(ginti i=0 se 2000 tak){"
+                      "daalo(a,pucho(jodo(\"N\",\"?\")))} bol(lambai(a), a[0], a[1999])";
+    Program p=compile(input,strlen(input));
+    Machine *vm=start_vm(&p,input,100000,&r);
+    const char *q=advance_vm(vm,NULL,0);
+    for (int i=0;i<2000;i++) {
+        assert(q && !strcmp(q,"N?"));
+        q=advance_vm(vm,i ? "b" : "a",1);
+    }
+    assert(!q && !r.error.message && !strcmp(r.text,"2000 a b\n"));
+    close_vm(vm);
+    vm=start_vm(&p,input,50,&r);
+    q=advance_vm(vm,NULL,0);
+    while (q) q=advance_vm(vm,"x",1);
+    assert(r.error.message && r.steps==50);
+    close_vm(vm);
+    free_program(&p);
+    check("bol(pucho(\"?\"))",NULL);
     puts("vm passed");
 }

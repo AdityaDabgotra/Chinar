@@ -31,6 +31,7 @@
                 <File Source="examples\dabba.chn" />
                 <File Source="examples\lafz.chn" />
                 <File Source="examples\loops.chn" />
+                <File Source="examples\pucho.chn" />
                 <File Source="examples\types.chn" />
                 <RemoveFolder Id="RemoveExamples" On="uninstall" />
               </Component>

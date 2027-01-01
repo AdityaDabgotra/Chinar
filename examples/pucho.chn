@@ -1,0 +1,11 @@
+// A two-player scoreboard
+maan dabba lafz players = []
+ghoomo (ginti i = 0 se 2 tak) {
+    maan lafz naam = pucho("Khiladi ka naam?")
+    daalo(players, chillao(saaf(naam)))
+}
+
+chakkar (maan ginti i = 0; i < lambai(players); i = i + 1) {
+    maan ginti score = pucho(jodo(players[i], " ka score?"))
+    bol(players[i], score)
+}

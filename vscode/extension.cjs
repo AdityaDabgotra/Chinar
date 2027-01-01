@@ -23,12 +23,13 @@ function activate(context) {
   const output = vscode.window.createOutputChannel('Chinar');
   const diagnostics = vscode.languages.createDiagnosticCollection('chinar');
   const pending = new Map();
-  let latestRun=0;
+  let latestRun=0, input;
   let disposed=false;
   const isChinar = doc => doc?.languageId==='chinar';
   const key = doc => doc.uri.toString();
 
   function cancel(doc) {
+    pending.get(key(doc))?.input?.cancel();
     clearTimeout(pending.get(key(doc))?.timer);
     pending.delete(key(doc));
   }
@@ -39,25 +40,46 @@ function activate(context) {
     pending.set(key(doc),ticket);
     const runId = checkOnly ? 0 : ++latestRun;
     if (!checkOnly) {
+      input?.cancel();
       output.clear();
       output.appendLine('▶ ' + vscode.workspace.asRelativePath(doc.uri));
       output.show(true);
     }
     try {
       const source = doc.getText();
-      const result = await runtime.request(source,checkOnly);
+      let printed=0;
+      const result = await runtime.request(source,checkOnly,async (question,text)=>{
+        if (disposed || runId!==latestRun || doc.isClosed || doc.version!==ticket.version) return;
+        output.append(text.slice(printed));
+        printed=text.length;
+        const token=new vscode.CancellationTokenSource();
+        input=token;
+        ticket.input=token;
+        try {
+          return await vscode.window.showInputBox({
+            title:'Chinar · Program input',
+            prompt:question || 'Enter a value',
+            placeHolder:'Enter one line or press Escape to cancel',
+            validateInput:value=>Buffer.byteLength(value)>4096 ? '4096 byte limit' : undefined
+          },token.token);
+        } finally {
+          if (input===token) input=undefined;
+          ticket.input=undefined;
+          token.dispose();
+        }
+      });
       if (disposed) return;
       if (!doc.isClosed && doc.version===ticket.version && pending.get(key(doc))===ticket) {
         mark(diagnostics,doc,result.error);
       }
       if (!checkOnly && latestRun===runId) {
-        if (result.output) output.append(result.output);
+        if (result.output) output.append(result.output.slice(printed));
         if (result.error) output.appendLine('Error at ' + result.error);
         else output.appendLine('✓ Finished · ' + result.steps + ' VM steps');
       }
       return result;
     } catch (err) {
-      if (!disposed) {
+      if (!disposed && (checkOnly || latestRun===runId)) {
         output.appendLine('Chinar engine error: ' + err.message);
         if (!checkOnly) output.show(true);
       }
@@ -77,6 +99,7 @@ function activate(context) {
     diagnostics, output,
     {dispose(){
       disposed=true;
+      input?.cancel();
       for (const task of pending.values()) clearTimeout(task.timer);
       pending.clear();
       runtime.dispose();

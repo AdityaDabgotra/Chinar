@@ -38,8 +38,27 @@ int main(int argc, char **argv) {
     fclose(file);
     if (failed) { fputs("File padh nahi paaya. Path check karo.\n",stderr); return 2; }
     Program p=compile(source,size);
-    execute(&p,source,STEP_LIMIT,&result);
-    fwrite(result.text,1,result.length,stdout);
+    Machine *vm=start_vm(&p,source,STEP_LIMIT,&result);
+    const char *prompt=advance_vm(vm,NULL,0);
+    unsigned printed=0;
+    while (prompt) {
+        fwrite(result.text+printed,1,result.length-printed,stdout);
+        printed=result.length;
+        printf("%s ",prompt);
+        fflush(stdout);
+        char line[INPUT_LIMIT+2];
+        size_t n=0;
+        int ch;
+        while ((ch=getchar())!=EOF && ch!='\n') {
+            line[n++]=(char)ch;
+            if (n==sizeof line) break;
+        }
+        int eof=ch==EOF && !n;
+        if (n && line[n-1]=='\r') n--;
+        prompt=advance_vm(vm,eof ? NULL : line,n);
+    }
+    close_vm(vm);
+    fwrite(result.text+printed,1,result.length-printed,stdout);
     if (result.error.message) {
         Token at=result.error.at;
         fprintf(stderr,"%s:%u:%u: %s\n",path,at.line,at.col,result.error.message);
