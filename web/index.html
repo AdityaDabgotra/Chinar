@@ -29,6 +29,7 @@
 <label class="examples" title="Choose an example"><svg><use href="#file"/></svg><select aria-label="Choose an example" id="examples">
 <option>chai.chn</option><option>fibonacci.chn</option><option>biscuit.chn</option><option>types.chn</option>
 <option>dabba.chn</option>
+<option>lafz.chn</option>
 </select><svg><use href="#down"/></svg></label>
 <div class="actions">
 <button id="open" title="Open .chn file" aria-label="Open file"><svg><use href="#upload"/></svg></button>
@@ -75,6 +76,13 @@ daalo(marks, 100)
 bol(marks, lambai(marks))
 bol(nikaalo(marks))</pre>
 <p>Indexes start at zero. All values in a dabba share one type.</p>
+<h3>String tools</h3>
+<pre>maan lafz s = saaf("  Chinar ")
+bol(chillao(s), fusfusao(s))
+bol(kaato(s, 0, 3), lambai(s))
+bol(dhundo(s, "nar"), jodo(s, "!"))
+bol(badlo(s, "Chi", "Su"))</pre>
+<p>Count from zero. Slices exclude the end. Search returns −1 for no match.</p>
 <h3>Functions</h3>
 <pre>jugaad ginti square(ginti x) {
     wapas x * x

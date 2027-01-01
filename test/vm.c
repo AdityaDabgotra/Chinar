@@ -51,5 +51,15 @@ int main(void) {
     check("maan dabba pakka a=[]; nikaalo(a)",NULL);
     check("maan dabba ginti a=[123]; maan ginti i=0; jabtak(i<5000){"
           "maan dabba ginti b=[i]; daalo(b,i); i=i+1} bol(a[0])","123\n");
+    check("bol(lambai(\"च🌿Z\"),kaato(\"च🌿Z\",1,2),dhundo(\"च🌿Z\",\"Z\"))","3 🌿 2\n");
+    check("bol(kaato(\"a\",1,1),saaf(\" \\t x \\n\"),chillao(\"aZ!च\"),fusfusao(\"Bz\"))"," x AZ!च bz\n");
+    check("bol(dhundo(\"hi\",\"\"),dhundo(\"hi\",\"zz\"),badlo(\"aaaaa\",\"aa\",\"b\"))","0 -1 bba\n");
+    check("bol(badlo(\"xxy\",\"x\",\"\"),badlo(\"aabaaa\",\"aaa\",\"1\"))","y aab1\n");
+    check("bol(kaato(\"hi\",-1,1))",NULL);
+    check("bol(kaato(\"hi\",1,3))",NULL);
+    check("bol(badlo(\"hi\",\"\",\"x\"))",NULL);
+    check("maan lafz s=\"x\"; jabtak(lambai(s)<65536){s=jodo(s,s)} badlo(s,\"x\",\"xx\")",NULL);
+    check("maan dabba lafz a=[jodo(\"a\",\"b\")]; maan lafz s=saaf(\" ok \"); maan ginti i=0;"
+          "jabtak(i<3000){maan lafz t=jodo(s,a[0]); i=i+1} bol(a,s)","[ab] ok\n");
     puts("vm passed");
 }

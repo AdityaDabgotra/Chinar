@@ -1,0 +1,5 @@
+maan lafz naam = saaf("  Chinar  ")
+bol(chillao(jodo(naam, "!")))
+bol(fusfusao(naam), lambai(naam))
+bol(kaato(naam, 0, 3), dhundo(naam, "nar"))
+bol(badlo("chai chai", "chai", "lassi"))

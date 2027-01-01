@@ -14,6 +14,8 @@ for (const [name, expected] of Object.entries(examples)) {
 assert.match(run('bol(1)\nbol(3/0)').error, /^2:6: Zero/);
 assert.match(run('maan pakka x = 3').error, /Type/);
 assert.match(run('jabtak (haan) {}').error, /limit/);
+assert.equal(run('bol(kaato("च🌿Z",1,2),dhundo("च🌿Z","Z"))').output,'🌿 2\n');
+assert.match(run('bol(kaato("abc",2,1))').error,/Kaato/);
 const checked = run('bol(1 / 0)\njabtak (haan) {}', {checkOnly:true});
 assert.equal(checked.error, '');
 assert.equal(checked.steps, 0);

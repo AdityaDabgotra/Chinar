@@ -46,7 +46,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 | Syntax highlighting | Open any `.chn` file. If it shows **Plain Text**, choose **Chinar** in the language picker. |
 | Autocomplete and hover | Type part of a keyword, local variable, parameter or function name. Trigger suggestions with **Ctrl+Space**. Hover for a type or definition. |
 | Live diagnostics | Try `maan ginti cups = na`. The first compiler error appears in **Problems**. Change `na` to `3` to clear it. Runtime errors appear when you click Run. |
-| Snippets | Try `chai`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
+| Snippets | Try `chai`, `jodo`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
 
 <details>
 <summary><strong>Install from a terminal, update or remove</strong></summary>
@@ -285,6 +285,29 @@ bol("Chai\nBiscuit")       // Two lines
 
 A string literal must stay on one source line. Use `\n` for a line break inside the value. You can assign a different string to a `lafz` variable. String indexing, interpolation and `+` concatenation are unavailable.
 
+#### Working with text
+
+String functions return a new value and leave the original text unchanged. Positions count Unicode code points from zero. Combining marks count separately. Each string can hold up to 64 KiB of UTF-8 text.
+
+| Call | Result | Rule |
+| --- | --- | --- |
+| `jodo("Chi", "nar")` | `"Chinar"` | Join two strings without a separator |
+| `lambai("A🌿")` | `2` | Count code points |
+| `kaato("Chinar", 0, 3)` | `"Chi"` | Include the start, exclude the end |
+| `dhundo("Chinar", "nar")` | `3` | First match, or `-1` if absent |
+| `badlo("ha ha", "ha", "he")` | `"he he"` | Replace every non-overlapping match |
+| `chillao("Chai!")` | `"CHAI!"` | Uppercase ASCII letters |
+| `fusfusao("CHAI!")` | `"chai!"` | Lowercase ASCII letters |
+| `saaf("  hi  ")` | `"hi"` | Trim ASCII whitespace at both ends |
+
+`kaato` requires `0 <= start <= end <= lambai(s)`. Searches are case-sensitive. An empty search matches at position zero for `dhundo`. For `badlo`, supply a nonempty search string.
+
+```text
+maan lafz naam = saaf("  Chinar  ")
+bol(chillao(jodo("Namaste, ", naam)))  // NAMASTE, CHINAR
+bol(naam)                             // Chinar
+```
+
 ### Operators
 
 The table runs from highest precedence to lowest. Use parentheses to group expressions. Binary operators on the same row evaluate left to right.
@@ -394,6 +417,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | Data | `maan` · `ginti` · `dashamlav` · `pakka` · `lafz` | Declare · integer · float · boolean · string |
 | Truth | `haan` · `na` · `aur` · `ya` · `nahi` | True · false · and · or · not |
 | Decisions | `agar` · `warna` | If · else |
+| Strings | `jodo` · `kaato` · `dhundo` · `badlo` · `chillao` · `fusfusao` · `saaf` | [String functions](#working-with-text) |
 | Arrays | `dabba` · `lambai` · `daalo` · `nikaalo` | Array · length · append · pop |
 | Loops | `jabtak` · `bas` · `agla` | While · break · continue |
 | Functions | `jugaad` · `wapas` · `khaali` | Function · return · void |
@@ -407,6 +431,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | [biscuit.chn](examples/biscuit.chn) | Follow the counter through `agla` and `bas`. |
 | [fibonacci.chn](examples/fibonacci.chn) | Trace how two recursive calls produce the next number. |
 | [dabba.chn](examples/dabba.chn) | Update marks, append a bonus and pop it off again. |
+| [lafz.chn](examples/lafz.chn) | Trim, join, change case, slice, search and replace text. |
 | [types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
 
 ## Browser playground
