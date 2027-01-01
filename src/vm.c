@@ -1,9 +1,85 @@
 #include "vm.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct { unsigned pc, base; } Frame;
+
+// Objects never move. Only the backing storage grows, so aliases stay valid.
+// Stack tags keep numeric values compact and identify roots at allocation time.
+typedef struct Object {
+    struct Object *next;
+    unsigned length, capacity;
+    Kind type;
+    int marked;
+    Value *items;
+} Object;
+enum { HEAP_LIMIT=4*1024*1024, INITIAL_GC=65536 };
+typedef struct {
+    Object *head;
+    size_t used, threshold;
+    Value *stack;
+    uint8_t tags[SLOTS];
+} Heap;
+
+static void collect(Heap *h, unsigned sp) {
+    for (unsigned i=0;i<sp;i++) {
+        if (array_type(h->tags[i])) h->stack[i].obj->marked=1;
+    }
+    Object **link=&h->head;
+    while (*link) {
+        Object *o=*link;
+        if (o->marked) {
+            o->marked=0;
+            link=&o->next;
+        } else {
+            *link=o->next;
+            h->used-=sizeof *o+o->capacity*sizeof(Value);
+            free(o->items);
+            free(o);
+        }
+    }
+    h->threshold=INITIAL_GC+2*h->used;
+}
+
+static int room(Heap *h, unsigned sp, size_t extra) {
+    if (h->used+extra>h->threshold || h->used+extra>HEAP_LIMIT) collect(h,sp);
+    return extra<=HEAP_LIMIT-h->used;
+}
+
+static Object *array_new(Heap *h, unsigned sp, Kind type, unsigned count) {
+    size_t bytes=count*sizeof(Value);
+    if (!room(h,sp,sizeof(Object)+bytes)) return NULL;
+    Object *o=calloc(1,sizeof *o);
+    if (!o) return NULL;
+    if (count) {
+        o->items=malloc(bytes);
+        if (!o->items) { free(o); return NULL; }
+        memcpy(o->items,h->stack+sp-count,bytes);
+    }
+    o->type=type;
+    o->capacity=o->length=count;
+    o->next=h->head;
+    h->head=o;
+    h->used+=sizeof *o+bytes;
+    return o;
+}
+
+static int push_item(Heap *h, unsigned sp, Object *o, Value v) {
+    if (o->length==o->capacity) {
+        unsigned capacity=o->capacity ? o->capacity*2 : 4;
+        size_t extra=(capacity-o->capacity)*sizeof(Value);
+        if (!room(h,sp,extra)) return 0;
+        Value *items=realloc(o->items,capacity*sizeof(Value));
+        if (!items) return 0;
+        o->items=items;
+        o->capacity=capacity;
+        h->used+=extra;
+    }
+    o->items[o->length++]=v;
+    return 1;
+}
 
 static int append(Result *r, const char *s) {
     size_t n=strlen(s);
@@ -15,6 +91,13 @@ static int append(Result *r, const char *s) {
 
 static int show(Result *r, Kind k, Value v) {
     char buf[64];
+    if (array_type(k)) {
+        if (!append(r,"[")) return 0;
+        for (unsigned i=0;i<v.obj->length;i++) {
+            if ((i && !append(r,", ")) || !show(r,element(k),v.obj->items[i])) return 0;
+        }
+        return append(r,"]");
+    }
     if (k==LAFZ) return append(r,v.s);
     if (k==PAKKA) return append(r,v.i ? "haan" : "na");
     if (k==GINTI) snprintf(buf,sizeof buf,"%ld",(long)v.i);
@@ -55,6 +138,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
     r->error=p->error;
     if (r->error.message) return;
     Value stack[SLOTS];
+    Heap heap={.stack=stack,.threshold=INITIAL_GC};
     Frame frames[CALLS];
     unsigned pc=0, sp=0, base=0, depth=0;
     const char *why;
@@ -70,6 +154,52 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
         unsigned arg=in.arg;
         Value a,b;
         switch ((Op)in.op) {
+            case NEW_ARRAY: {
+                if (arg>sp-base) goto invalid;
+                if (!arg && sp==SLOTS) goto stack_full;
+                Object *o=array_new(&heap,sp,in.type,arg);
+                if (!o) goto memory;
+                sp-=arg;
+                heap.tags[sp]=in.type;
+                stack[sp++].obj=o;
+                if (sp>r->peak) r->peak=sp;
+                break;
+            }
+            case LOAD_AT: case SAVE_AT: {
+                unsigned size=in.op==LOAD_AT ? 2 : 3;
+                if (sp-base<size) goto invalid;
+                sp-=size;
+                Object *o=stack[sp].obj;
+                unsigned index=(unsigned)stack[sp+1].i;
+                if (index>=o->length) {
+                    why="Index bahar hai! 0 se lambai(dabba) - 1 tak rakho.";
+                    goto fail;
+                }
+                if (in.op==SAVE_AT) o->items[index]=stack[sp+2];
+                else {
+                    heap.tags[sp]=in.type;
+                    stack[sp++]=o->items[index];
+                }
+                break;
+            }
+            case LENGTH:
+                if (sp==base) goto invalid;
+                stack[sp-1].i=(int32_t)stack[sp-1].obj->length;
+                heap.tags[sp-1]=GINTI;
+                break;
+            case PUSH_ITEM:
+                if (sp-base<2) goto invalid;
+                if (!push_item(&heap,sp,stack[sp-2].obj,stack[sp-1])) goto memory;
+                sp-=2;
+                break;
+            case POP_ITEM: {
+                if (sp==base) goto invalid;
+                Object *o=stack[sp-1].obj;
+                if (!o->length) { why="Dabba khaali hai! Pehle daalo se value rakho."; goto fail; }
+                stack[sp-1]=o->items[--o->length];
+                heap.tags[sp-1]=(uint8_t)element(in.type);
+                break;
+            }
             case INCREMENT: case DECREMENT: {
                 if (in.slot>=sp-base || arg>=p->values) goto invalid;
                 int64_t x=stack[base+in.slot].i, y=p->constants[arg].i;
@@ -82,6 +212,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 if (in.slot>=sp-base || arg>=p->values) goto invalid;
                 if (sp==SLOTS) goto stack_full;
                 int32_t x=stack[base+in.slot].i, y=p->constants[arg].i;
+                heap.tags[sp]=PAKKA;
                 stack[sp++].i=in.op==LOCAL_LT ? x<y : in.op==LOCAL_LE ? x<=y :
                               in.op==LOCAL_GT ? x>y : x>=y;
                 if (sp>r->peak) r->peak=sp;
@@ -90,6 +221,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case CONST_VAL: case GET:
                 if (sp==SLOTS) goto stack_full;
                 if (in.op==GET && arg>=sp-base) goto invalid;
+                heap.tags[sp]=in.type;
                 stack[sp]=in.op==GET ? stack[base+arg] : p->constants[arg];
                 if (++sp>r->peak) r->peak=sp;
                 break;
@@ -114,6 +246,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case EQUAL: case UNEQUAL: case LESS: case LESS_EQ: case GREATER: case GREATER_EQ:
                 if (sp-base<2) goto invalid;
                 b=stack[--sp];
+                heap.tags[sp-1]=PAKKA;
                 stack[sp-1].i=compare((Op)in.op,(Kind)in.type,stack[sp-1],b);
                 break;
             case ADD: case SUB: case MUL: case DIVIDE: case REM:
@@ -162,6 +295,7 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
                 if (!depth) goto invalid;
                 if (in.type!=KHAALI) {
                     if (sp==base) goto invalid;
+                    heap.tags[base]=in.type;
                     stack[base]=stack[sp-1];
                     sp=base+1;
                 } else sp=base;
@@ -175,15 +309,17 @@ void execute(const Program *p, const char *src, unsigned budget, Result *r) {
             case NEWLINE:
                 if (!append(r,"\n")) goto full;
                 break;
-            case HALT: return;
+            case HALT: collect(&heap,0); return;
             default: goto invalid;
         }
     }
+memory: why="Memory bhar gayi! Chhote dabbe rakho."; goto fail;
 invalid: why="Bytecode gadbad hai! Compiler ko report karo."; goto fail;
 stack_full: why="Stack bhar gaya! Variables ya calls kam karo."; goto fail;
 zero: why="Zero se divide? Doosra divisor lagao."; goto fail;
 overflow: why="Number range se bahar! Chhoti value lagao."; goto fail;
 full: why="Bahut bol liya! Output 64 KiB tak rakho.";
 fail:
+    collect(&heap,0);
     r->error=(Error){position(src,in.offset),why};
 }

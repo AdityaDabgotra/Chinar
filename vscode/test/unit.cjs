@@ -19,7 +19,7 @@ async function test() {
   });
   const grammar = await registry.loadGrammar('source.chinar');
   const scopes = text=>grammar.tokenizeLine(text,tm.INITIAL).tokens.map(t=>t.scopes.at(-1));
-  assert.equal(Object.keys(words).length,19);
+  assert.equal(Object.keys(words).length,23);
   for (const keyword of Object.keys(words)) assert.notEqual(scopes(keyword)[0],'source.chinar',keyword);
   assert.ok(scopes('bol("hi\\n") // hi').includes('constant.character.escape.chinar'));
   assert.ok(scopes('"// chai"').every(s=>s==='string.quoted.double.chinar'));
@@ -29,7 +29,9 @@ async function test() {
   registry.dispose();
 
   const items = s=>suggestions(s,s.length);
-  assert.deepEqual(items('maan g').map(t=>t.name).sort(),['dashamlav','ginti','lafz','pakka']);
+  assert.deepEqual(items('maan g').map(t=>t.name).sort(),['dabba','dashamlav','ginti','lafz','pakka']);
+  assert.ok(items('maan dabba ginti marks=[]; ').some(i=>i.detail==='dabba ginti marks'));
+  assert.ok(items('jugaad dabba lafz f(dabba lafz a){ ').some(i=>i.detail==='dabba lafz a'));
   assert.equal(items('bol("a \\"b').length,0);
   assert.equal(items('// agar').length,0);
   assert.ok(items('bol("hi")').length);

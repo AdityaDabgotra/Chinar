@@ -20,8 +20,9 @@ static void exercise(const char *s, size_t size) {
 
 int main(void) {
     const char sample[]="jugaad ginti f(ginti n){agar(n<1){wapas 1} wapas n*f(n-1)}\n"
+        "maan dabba ginti d=[1,2]; daalo(d,d[0]); bol(nikaalo(d)); "
         "maan ginti x=5; jabtak(x>0){bol(\"chai\",f(x)); x=x-1}";
-    const char alphabet[]="{}()=+-/;!*%., \n\"\\0129_abcdefghijklmnopqrstuvwxyz";
+    const char alphabet[]="{}[]()=+-/;!*%., \n\"\\0129_abcdefghijklmnopqrstuvwxyz";
     char buf[256];
     for (unsigned i=0; i<10000; i++) {
         size_t len=sizeof sample-1;

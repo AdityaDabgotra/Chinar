@@ -111,13 +111,49 @@ static void declare(Compiler *c, Node *n) {
 }
 
 static Kind expression(Compiler *c, Node *n);
+// Only direct values inherit a target type (not arbitrary subexpressions).
+static Kind typed(Compiler *c, Node *n, Kind expected) {
+    n->type=expected;
+    return expression(c,n);
+}
+
+static int named(Compiler *c, Node *n, const char *name) {
+    return n->token.length==strlen(name) && !memcmp(c->src+n->token.start,name,n->token.length);
+}
+
+static Kind builtin(Compiler *c, Node *n) {
+    Op op;
+    if (named(c,n,"lambai")) op=LENGTH;
+    else if (named(c,n,"daalo")) op=PUSH_ITEM;
+    else if (named(c,n,"nikaalo")) op=POP_ITEM;
+    else { error(c,n,"Jugaad mila nahi! Naam check karo."); return END; }
+    Node *first=n->a, *other=first ? first->next : NULL;
+    if (!first || (op==PUSH_ITEM ? (!other || other->next) : other!=NULL)) {
+        error(c,n,"Arguments gin lo! daalo ko do, lambai aur nikaalo ko ek do.");
+        return END;
+    }
+    Kind array=expression(c,first);
+    if (!array_type(array)) { error(c,n,"Dabba kahan hai? Pehla argument dabba rakho."); return END; }
+    if (other && typed(c,other,element(array))!=element(array))
+        error(c,other,"Dabba ka type dekho! Usi type ki value daalo.");
+    emit(c,n,op,array,0);
+    return op==LENGTH ? GINTI : op==POP_ITEM ? element(array) : KHAALI;
+}
+
+static Kind index_type(Compiler *c, Node *n) {
+    Kind array=expression(c,n->a);
+    if (!array_type(array)) { error(c,n,"Index ke liye dabba chahiye."); return END; }
+    if (expression(c,n->b)!=GINTI) error(c,n,"Index mein ginti lagao.");
+    return element(array);
+}
+
 static Kind call(Compiler *c, Node *n) {
     unsigned id=0;
     while (id<c->funcs && !same(c,c->functions[id],n)) id++;
-    if (id==c->funcs) { error(c,n,"Jugaad mila nahi! Naam check karo."); return END; }
+    if (id==c->funcs) return builtin(c,n);
     Node *fn=c->functions[id], *arg=n->a, *param=fn->a;
     while (arg && param) {
-        if (expression(c,arg)!=param->type) error(c,arg,"Argument ka type parameter se milao.");
+        if (typed(c,arg,param->type)!=param->type) error(c,arg,"Argument ka type parameter se milao.");
         arg=arg->next;
         param=param->next;
     }
@@ -150,6 +186,7 @@ static Kind binary(Compiler *c, Node *n) {
         return PAKKA;
     }
     Kind b=expression(c,n->b);
+    if (array_type(a)) error(c,n,"Dabba nahi, uski values compare karo.");
     if (a!=b || a==KHAALI) error(c,n,"Types ki ladai! Dono taraf ek hi value type rakho.");
     if (op!=EQ && op!=NE && a!=GINTI && a!=DASHAMLAV)
         error(c,n,"Yahan ginti ya dashamlav lagao.");
@@ -170,7 +207,23 @@ static Kind expression(Compiler *c, Node *n) {
     if (c->depth>=128) { error(c,n,"Expression lamba hai! Variables mein baanto."); return END; }
     c->depth++;
     Kind result=END;
-    if (n->form==CALL) result=call(c,n);
+    if (n->form==ARRAY) {
+        unsigned count=0;
+        Kind item=array_type(n->type) ? element(n->type) : END;
+        for (Node *v=n->a; v && !c->out->error.message; v=v->next) {
+            Kind k=expression(c,v);
+            if (!item) item=k;
+            if (item!=k || k<GINTI || k>LAFZ)
+                error(c,v,"Ek dabba, ek type! Sirf ek hi type ki values rakho.");
+            count++;
+        }
+        if (!item) error(c,n,"Khaali dabba? maan dabba ginti naam = [] likho.");
+        result=array_of(item);
+        emit(c,n,NEW_ARRAY,result,count);
+    } else if (n->form==INDEX) {
+        result=index_type(c,n);
+        emit(c,n,LOAD_AT,result,0);
+    } else if (n->form==CALL) result=call(c,n);
     else if (n->form==BINARY) result=binary(c,n);
     else if (n->form==UNARY) {
         if (n->token.kind==MINUS && n->a->token.kind==INTEGER &&
@@ -232,15 +285,22 @@ static int sequence(Compiler *c, Node *first) {
     for (Node *n=first; n && !c->out->error.message; n=n->next) {
         switch (n->form) {
             case DECL:
-                if (expression(c,n->a)!=n->type) error(c,n,"Type galat hai! Maan ka type value se milao.");
+                if (typed(c,n->a,n->type)!=n->type) error(c,n,"Type galat hai! Maan ka type value se milao.");
                 declare(c,n);
                 break;
+            case STORE_INDEX: {
+                Kind item=index_type(c,n);
+                if (typed(c,n->c,item)!=item) error(c,n,"Dabba ka type aur value milao.");
+                emit(c,n,SAVE_AT,item,0);
+                break;
+            }
             case ASSIGN: {
                 int slot=find(c,n);
                 Program *p=c->out;
                 unsigned start=p->count;
-                if (slot>=0 && expression(c,n->a)!=c->locals[slot]->type)
+                if (slot>=0 && typed(c,n->a,c->locals[slot]->type)!=c->locals[slot]->type)
                     error(c,n,"Type badal gaya! Purane type ki value do.");
+                if (slot<0) break;
                 if (local_constant(p,start,3) && p->code[start].arg==slot) {
                     Ins op=p->code[start+2];
                     if (op.op==ADD || op.op==SUB) {
@@ -248,7 +308,7 @@ static int sequence(Compiler *c, Node *first) {
                         break;
                     }
                 }
-                emit(c,n,PUT,END,(unsigned)slot);
+                emit(c,n,PUT,c->locals[slot]->type,(unsigned)slot);
                 break;
             }
             case PRINT:
@@ -264,7 +324,7 @@ static int sequence(Compiler *c, Node *first) {
                 break;
             case RETURN:
                 if (!c->result) error(c,n,"Wapas sirf jugaad mein lagao.");
-                if (n->a ? (c->result==KHAALI || expression(c,n->a)!=c->result) : c->result!=KHAALI)
+                if (n->a ? (c->result==KHAALI || typed(c,n->a,c->result)!=c->result) : c->result!=KHAALI)
                     error(c,n,"Wapas ki value jugaad ke type se milao.");
                 emit(c,n,RET,c->result,0);
                 returns=1;

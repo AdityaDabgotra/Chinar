@@ -41,5 +41,15 @@ int main(void) {
     check("jugaad ginti f(){wapas f()} bol(f())",NULL);
     check("jabtak(haan){bol(\"12345678901234567890\")}",NULL);
     assert(r.length<=OUTPUT_LIMIT && r.length>65000);
+    check("maan dabba ginti a=[]; daalo(a,4); a[0]=9; bol(a, nikaalo(a), lambai(a))","[9] 9 0\n");
+    check("jugaad dabba lafz add(dabba lafz a){daalo(a,\"x\"); wapas a} "
+          "maan dabba lafz b=add([]); maan dabba lafz c=b; add(c); bol(b[1],b)","x [x, x]\n");
+    check("bol([1.5,2.0][0], [haan,na])","1.5 [haan, na]\n");
+    check("maan dabba ginti a=[1];\na[-1]=0",NULL);
+    assert(r.error.at.line==2 && r.error.at.col==2);
+    check("bol([1][1])",NULL);
+    check("maan dabba pakka a=[]; nikaalo(a)",NULL);
+    check("maan dabba ginti a=[123]; maan ginti i=0; jabtak(i<5000){"
+          "maan dabba ginti b=[i]; daalo(b,i); i=i+1} bol(a[0])","123\n");
     puts("vm passed");
 }

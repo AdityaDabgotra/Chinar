@@ -3,12 +3,13 @@
 #include "parser.h"
 
 enum { MAX_FUNCS=128, MAX_LOCALS=256, MAX_CODE=65535 };
-typedef union { int32_t i; double f; const char *s; } Value;
+typedef union { int32_t i; double f; const char *s; struct Object *obj; } Value;
 typedef enum {
     CONST_VAL, GET, PUT, DROP, NEG, NOT, ADD, SUB, MUL, DIVIDE, REM,
     EQUAL, UNEQUAL, LESS, LESS_EQ, GREATER, GREATER_EQ, JUMP, JUMP_FALSE,
     AND_THEN, OR_ELSE, INVOKE, RET, SHOW, NEWLINE, HALT,
-    INCREMENT, DECREMENT, LOCAL_LT, LOCAL_LE, LOCAL_GT, LOCAL_GE
+    INCREMENT, DECREMENT, LOCAL_LT, LOCAL_LE, LOCAL_GT, LOCAL_GE,
+    NEW_ARRAY, LOAD_AT, SAVE_AT, LENGTH, PUSH_ITEM, POP_ITEM
 } Op;
 typedef struct {
     uint16_t arg, offset;

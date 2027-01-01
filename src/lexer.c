@@ -28,7 +28,7 @@ static int letter(char c) {
 
 static Kind word(const char *s, uint32_t n) {
     static const struct { const char *name; Kind kind; } words[] = {
-        {"maan",MAAN}, {"jugaad",JUGAAD}, {"wapas",WAPAS}, {"bol",BOL},
+        {"dabba",DABBA}, {"maan",MAAN}, {"jugaad",JUGAAD}, {"wapas",WAPAS}, {"bol",BOL},
         {"agar",AGAR}, {"warna",WARNA}, {"jabtak",JABTAK}, {"bas",BAS},
         {"agla",AGLA}, {"haan",HAAN}, {"na",NA}, {"aur",AUR}, {"ya",YA},
         {"nahi",NAHI}, {"ginti",GINTI}, {"dashamlav",DASHAMLAV},
@@ -80,6 +80,8 @@ Token scan(Lexer *l) {
         }
     } else {
         switch (c) {
+            case '[': t.kind=LS; break;
+            case ']': t.kind=RS; break;
             case '(': t.kind=LP; break;
             case ')': t.kind=RP; break;
             case '{': t.kind=LB; break;

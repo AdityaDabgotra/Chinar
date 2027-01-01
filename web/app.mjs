@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const source = $('source'), out = $('out'), picker = $('examples');
 const drafts = new Map(), originals = new Map();
 const kw = new Set('maan agar warna jabtak jugaad wapas bol aur ya nahi bas agla'.split(' '));
-const types = new Set('ginti dashamlav lafz khaali pakka'.split(' '));
+const types = new Set('dabba ginti dashamlav lafz khaali pakka'.split(' '));
 const tokens = /\/\/[^\n]*|"(?:\\[^\n]|[^"\\\n])*"?|[a-zA-Z_]\w*|\d+(?:\.\d+)?/g;
 let current, worker, timer, busy = false;
 

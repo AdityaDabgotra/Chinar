@@ -31,7 +31,7 @@
     },
     {
       "name": "storage.type.chinar",
-      "match": "\\b(?:ginti|dashamlav|lafz|pakka|khaali)\\b"
+      "match": "\\b(?:dabba|ginti|dashamlav|lafz|pakka|khaali)\\b"
     },
     {
       "name": "constant.language.boolean.chinar",
@@ -43,7 +43,7 @@
     },
     {
       "name": "support.function.builtin.chinar",
-      "match": "\\b(?:bol)\\b"
+      "match": "\\b(?:bol|daalo|nikaalo|lambai)\\b"
     },
     {
       "name": "entity.name.function.chinar",
@@ -63,7 +63,7 @@
     },
     {
       "name": "punctuation.section.chinar",
-      "match": "[{}()]"
+      "match": "[{}()\\[\\]]"
     }
   ]
 }
