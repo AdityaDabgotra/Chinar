@@ -12,7 +12,7 @@ struct Node {
     Form form;
     Token token;
     Kind type;
-    Node *a, *b, *c, *next;
+    Node *a, *b, *c, *next, *step;
 };
 
 typedef struct {

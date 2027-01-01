@@ -19,7 +19,7 @@ async function test() {
   });
   const grammar = await registry.loadGrammar('source.chinar');
   const scopes = text=>grammar.tokenizeLine(text,tm.INITIAL).tokens.map(t=>t.scopes.at(-1));
-  assert.equal(Object.keys(words).length,30);
+  assert.equal(Object.keys(words).length,34);
   for (const keyword of Object.keys(words)) assert.notEqual(scopes(keyword)[0],'source.chinar',keyword);
   assert.ok(scopes('bol("hi\\n") // hi').includes('constant.character.escape.chinar'));
   assert.ok(scopes('"// chai"').every(s=>s==='string.quoted.double.chinar'));
@@ -35,6 +35,10 @@ async function test() {
   assert.equal(items('bol("a \\"b').length,0);
   assert.equal(items('// agar').length,0);
   assert.ok(items('bol("hi")').length);
+  for (const loop of ['chakkar (maan ginti i=0; i<3; i=i+1) { ', 'ghoomo (ginti i=0 se 3 tak) { ']) {
+    assert.ok(items(loop).some(item=>item.name==='i'));
+    assert.ok(!items(loop+'} ').some(item=>item.name==='i'));
+  }
   const source='maan ginti global=1\njugaad ginti f(ginti n) { maan lafz s="}"; agar(haan){maan ginti x=1} ';
   const names=items(source).map(s=>s.name);
   assert.ok(names.includes('s') && names.includes('n') && !names.includes('global') && !names.includes('x'));

@@ -22,6 +22,10 @@ const words = {
   na: ['Constant', 'False.'],
   agar: ['Keyword', 'Run a block if its condition is haan.'],
   warna: ['Keyword', 'Run the alternative block if the condition is na.'],
+  chakkar: ['Keyword', 'chakkar (initializer; condition; update) { ... }'],
+  ghoomo: ['Keyword', 'ghoomo (ginti i = 0 se end tak) { ... } excludes end.'],
+  se: ['Keyword', 'Separate the start and end of a ghoomo range.'],
+  tak: ['Keyword', 'Mark the exclusive upper bound of a range.'],
   jabtak: ['Keyword', 'Repeat a block while its condition is haan.'],
   agla: ['Keyword', 'Continue with the next iteration of the nearest loop.'],
   bas: ['Keyword', 'Exit the nearest loop.'],
@@ -81,20 +85,25 @@ function suggestions(text, cursor) {
 
   // Function bodies start fresh. Block scopes inherit the surrounding locals.
   const scopes = [new Map()];
+  let loopHeader=false;
   let inFunction = false;
   let last;
   for (let i=0; i<list.length && list[i].start<cursor; i++) {
     const token = get(i);
     if (list[i].start + token.length <= cursor) last=token;
-    if (token==='{') {
+    if ((token==='chakkar' || token==='ghoomo') && get(i+1)==='(' && !loopHeader) {
+      scopes.push(new Map());
+      loopHeader=true;
+    } else if (token==='{') {
+      if (loopHeader) { loopHeader=false; continue; }
       const params=bodies.get(i);
       if (params) inFunction=true;
       scopes.push(new Map((params || []).map(p=>[p.name,p.type])));
     } else if (token==='}' && scopes.length>1) {
       scopes.pop();
       if (scopes.length===1) inFunction=false;
-    } else if (token==='maan') {
-      const t=readType(i+1);
+    } else if (token==='maan' || (token==='ginti' && get(i-2)==='ghoomo')) {
+      const t=readType(token==='maan' ? i+1 : i);
       if (t && identifier(get(t.end)) && get(t.end+1)==='=' && list[t.end+1].start<cursor)
         scopes.at(-1).set(get(t.end),t.type);
     }

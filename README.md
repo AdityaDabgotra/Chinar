@@ -46,7 +46,7 @@ You can also run **Chinar: Run Chinar File** from the Command Palette or press *
 | Syntax highlighting | Open any `.chn` file. If it shows **Plain Text**, choose **Chinar** in the language picker. |
 | Autocomplete and hover | Type part of a keyword, local variable, parameter or function name. Trigger suggestions with **Ctrl+Space**. Hover for a type or definition. |
 | Live diagnostics | Try `maan ginti cups = na`. The first compiler error appears in **Problems**. Change `na` to `3` to clear it. Runtime errors appear when you click Run. |
-| Snippets | Try `chai`, `jodo`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
+| Snippets | Try `chai`, `jodo`, `dabba`, `bol`, `maan`, `agar`, `agarwarna`, `jabtak`, `chakkar`, `ghoomo`, `gin`, `jugaad`, `khaali` or `wapas`. Use **Snippets: Insert Snippet** for the full list. |
 
 <details>
 <summary><strong>Install from a terminal, update or remove</strong></summary>
@@ -371,6 +371,32 @@ jabtak (cup < 5) {
 
 Update the counter before `agla` so the loop keeps making progress. Write `cup = cup + 1` to increment it.
 
+#### C-style for loop
+
+`chakkar` runs the initializer once, checks a `pakka` condition before each iteration, and runs the update after the body or after `agla`. The two semicolons in its header are required. Omit any part to skip it. An omitted condition means `haan`.
+
+```text
+maan dabba ginti marks = [81, 92, 73]
+chakkar (maan ginti i = 0; i < lambai(marks); i = i + 1) {
+    agar (marks[i] < 80) { agla }
+    bol(marks[i])
+}
+// 81
+// 92
+```
+
+#### Range loop
+
+`ghoomo` evaluates the start and end once. It counts up by one and excludes the end, so equal or reversed bounds give zero iterations. Use `chakkar` for a countdown or a custom step.
+
+```text
+ghoomo (ginti i = 0 se 3 tak) {
+    bol(i)  // 0, then 1, then 2
+}
+```
+
+Counters declared in either loop are local to that loop. `bas` exits without running the update. Both `bas` and `agla` affect only the innermost loop.
+
 ### Functions
 
 Define a top-level function with `jugaad`, a return type, a name, typed parameters and a braced body. The number, order and types of arguments must match the parameters.
@@ -410,7 +436,7 @@ Declaring the same name twice in one scope is an error. Function parameters shar
 
 ### Keyword cheat sheet
 
-All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
+Use lowercase for these names. The keywords are reserved, including `dabba`, `chakkar`, `ghoomo`, `se` and `tak`. The array and string helper functions are built-ins. A user-defined function with the same name takes precedence.
 
 | Purpose | Chinar | Meaning, in order |
 | --- | --- | --- |
@@ -419,6 +445,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | Decisions | `agar` · `warna` | If · else |
 | Strings | `jodo` · `kaato` · `dhundo` · `badlo` · `chillao` · `fusfusao` · `saaf` | [String functions](#working-with-text) |
 | Arrays | `dabba` · `lambai` · `daalo` · `nikaalo` | Array · length · append · pop |
+| For loops | `chakkar` · `ghoomo` · `se` · `tak` | C-style loop · range · from · until |
 | Loops | `jabtak` · `bas` · `agla` | While · break · continue |
 | Functions | `jugaad` · `wapas` · `khaali` | Function · return · void |
 | Output | `bol` | Print a line |
@@ -432,6 +459,7 @@ All 19 names below are reserved. Chinar uses the lowercase spellings shown here.
 | [fibonacci.chn](examples/fibonacci.chn) | Trace how two recursive calls produce the next number. |
 | [dabba.chn](examples/dabba.chn) | Update marks, append a bonus and pop it off again. |
 | [lafz.chn](examples/lafz.chn) | Trim, join, change case, slice, search and replace text. |
+| [loops.chn](examples/loops.chn) | Try both for loops and skip a score with `agla`. |
 | [types.chn](examples/types.chn) | Flip `ready` to `na` and predict the output. |
 
 ## Browser playground

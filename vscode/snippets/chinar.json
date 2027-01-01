@@ -9,6 +9,16 @@
     "body": "bol(jodo(${1:\"Namaste, \"}, ${2:\"Chinar\"}))$0",
     "description": "Join and print two strings"
   },
+  "C-style for loop": {
+    "prefix": "chakkar",
+    "body": ["chakkar (maan ginti ${1:i} = 0; $1 < ${2:5}; $1 = $1 + 1) {", "\t${0:bol($1)}", "}"],
+    "description": "Repeat with a custom condition and step"
+  },
+  "Range loop": {
+    "prefix": "ghoomo",
+    "body": ["ghoomo (ginti ${1:i} = ${2:0} se ${3:5} tak) {", "\t${0:bol($1)}", "}"],
+    "description": "Count up to an exclusive end"
+  },
   "Print values": {
     "prefix": "bol",
     "body": "bol(${1:\"Chai tayyar!\"})$0",

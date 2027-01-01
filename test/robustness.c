@@ -21,9 +21,11 @@ static void exercise(const char *s, size_t size) {
 int main(void) {
     const char sample[]="jugaad ginti f(ginti n){agar(n<1){wapas 1} wapas n*f(n-1)}\n"
         "maan dabba ginti d=[1,2]; daalo(d,d[0]); bol(nikaalo(d)); "
+        "ghoomo(ginti i=1 se 3 tak){chakkar(;haan;){bas}} "
         "maan ginti x=5; jabtak(x>0){bol(\"chai\",f(x)); x=x-1}";
     const char alphabet[]="{}[]()=+-/;!*%., \n\"\\0129_abcdefghijklmnopqrstuvwxyz";
-    char buf[256];
+    char buf[512];
+    _Static_assert(sizeof sample<=sizeof buf,"mutation sample size");
     for (unsigned i=0; i<10000; i++) {
         size_t len=sizeof sample-1;
         memcpy(buf,sample,len);

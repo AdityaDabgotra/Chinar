@@ -45,6 +45,7 @@ static int letter(char c) {
 
 static Kind word(const char *s, uint32_t n) {
     static const struct { const char *name; Kind kind; } words[] = {
+        {"chakkar",CHAKKAR}, {"ghoomo",GHOOMO}, {"se",SE}, {"tak",TAK},
         {"dabba",DABBA}, {"maan",MAAN}, {"jugaad",JUGAAD}, {"wapas",WAPAS}, {"bol",BOL},
         {"agar",AGAR}, {"warna",WARNA}, {"jabtak",JABTAK}, {"bas",BAS},
         {"agla",AGLA}, {"haan",HAAN}, {"na",NA}, {"aur",AUR}, {"ya",YA},
